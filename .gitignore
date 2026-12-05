@@ -1,0 +1,9 @@
+*~
+*.db
+*.DS_Store
+target
+.idea
+# CycloneDX SBOMs: release artifacts, generated in CI
+
+*.cdx.json
+output

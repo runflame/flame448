@@ -1,0 +1,142 @@
+name: flame448
+
+# Checks the flame448 workspace, which is a workspace of its own, so the main
+# `cargo test` does not reach it.
+#
+# THIS FILE DOES NOTHING WHERE IT LIES. GitHub runs the workflows of
+# `.github/workflows` at the root of the repository and no others. To turn
+# this one on, copy it to `.github/workflows/flame448.yml`; nothing in it
+# has to change.
+#
+# GitHub has not run it yet, and this is all the testing it has had: its
+# commands were run by hand on an Apple Silicon Mac. Those of the job `test`
+# had `--target x86_64-apple-darwin` added and ran under Rosetta 2, which
+# reports no AVX2, so the configuration that chooses at run time was run
+# with `serial` as the backend to expect. Of the job `bench`, one benchmark
+# was run that way, to see the two runs compared; its figures mean nothing.
+# Nothing was run on Linux.
+#
+# The job `test` is the reason to turn it on. The vector backend of decaf448
+# needs a processor with AVX2. The hosted runners are expected to have one,
+# which a step of the job checks before anything is built, and the machine
+# the workspace was written on has not. So this is where the backend that an
+# ordinary x86_64 build selects at run time is executed for the first time.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'flame448/**'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/flame448.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'flame448/**'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/flame448.yml'
+  # By hand, which also runs the job `bench`.
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    working-directory: flame448
+
+jobs:
+  # The whole test suite and clippy, once for each way of selecting a
+  # backend on x86_64. The tests cannot tell from the answers which backend
+  # gave them, so each run names the one it is meant for in
+  # DECAF448_EXPECT_BACKEND, and decaf448/tests/backend_selection.rs fails
+  # on any other.
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backend chosen at run time
+            rustflags: ''
+            backend: avx2
+          - name: AVX2 at compile time
+            rustflags: '-C target-feature=+avx2'
+            backend: avx2
+          - name: serial backend forced
+            rustflags: '--cfg decaf448_backend="serial"'
+            backend: serial
+    env:
+      RUSTFLAGS: ${{ matrix.rustflags }}
+      DECAF448_EXPECT_BACKEND: ${{ matrix.backend }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      with:
+        workspaces: flame448
+    - name: The runner has AVX2
+      run: grep -q -w avx2 /proc/cpuinfo
+    - name: Clippy
+      run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+    - name: Cargo test
+      run: cargo test --locked --workspace --all-features
+
+  # What does not depend on the backend.
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      with:
+        workspaces: flame448
+    - name: Cargo fmt
+      run: cargo fmt --all -- --check
+    - name: Documentation
+      run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --all-features --no-deps
+    - name: Build benchmarks
+      run: cargo bench --locked --workspace --all-features --no-run
+    - name: Build without std
+      run: |
+        cargo build --locked -p decaf448 --no-default-features
+        cargo build --locked -p bulletproofs --no-default-features
+    # Python 3 and its standard library. The scripts compare the sources
+    # with what they generate; the comparisons with the text of RFC 9496
+    # are skipped, because the text is not in the repository.
+    - name: Generated constants, tables and vectors
+      working-directory: flame448/decaf448
+      run: |
+        for g in gen_field_constants gen_scalar_vectors gen_curve_constants \
+                 gen_vectors gen_tables gen_avx2_tables; do
+          python3 "tools/$g.py" --check
+        done
+        python3 tools/check_spec.py
+        python3 tests/conformance_rfc9496_model.py --check
+
+  # Times decaf448 on both backends, on one machine, the serial one first:
+  # criterion then prints the change from the serial figures beside those of
+  # the vector backend. A hosted runner is a shared and noisy machine. The
+  # figures show which backend is faster and roughly by how much, and are
+  # not fit for anything finer, such as choosing the Pippenger thresholds.
+  bench:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: The runner has AVX2
+      run: grep -q -w avx2 /proc/cpuinfo
+    - name: Serial backend
+      run: RUSTFLAGS='--cfg decaf448_backend="serial"' cargo bench --locked -p decaf448
+    - name: Vector backend, chosen at run time
+      run: cargo bench --locked -p decaf448

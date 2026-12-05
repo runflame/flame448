@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" fill="#1c1c1c" role="img" aria-labelledby="title desc">
+<title id="title">The messages of the aggregated range proof</title>
+<desc id="desc">A party and the dealer exchange five messages: BitCommitment, BitChallenge, PolyCommitment, PolyChallenge and ProofShare; the dealer then assembles the RangeProof.</desc>
+<!--
+  A figure of the bulletproofs crate over decaf448.  This file is its own
+  source: plain SVG, one <text> element per line, to be edited by hand.
+-->
+<defs>
+<style>
+  .m { font-family: "STIX Two Text", "Cambria Math", "Times New Roman", Times, serif; font-size: 21px; }
+  .i { font-style: italic; }
+  .b { font-weight: bold; }
+  .title { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 14px; font-weight: bold; }
+  .cap { font-family: Helvetica, Arial, sans-serif; font-size: 13.5px; fill: #444444; }
+  .head { font-family: Helvetica, Arial, sans-serif; font-size: 22px; font-weight: bold; }
+  .sub { font-family: Helvetica, Arial, sans-serif; font-size: 14px; fill: #444444; }
+  .msg { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 14px; font-weight: bold; }
+  .call { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 13px; }
+</style>
+<marker id="arrow-2f6fb5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f6fb5"/></marker>
+<marker id="arrow-c06a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c06a12"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="640" fill="#fbfaf7"/>
+
+<text class="head" x="30" y="40">The messages of the aggregated range proof</text>
+<text class="sub" x="30" y="62">One of the m parties and the dealer.  Every party sends the same three messages; the dealer answers all of them alike.</text>
+<rect x="110" y="92" width="280" height="50" rx="6" fill="#ffffff" stroke="#2f6fb5" stroke-width="2"/>
+<text class="msg" x="250" y="113" text-anchor="middle" fill="#2f6fb5">Party j</text>
+<text class="call" x="250" y="132" text-anchor="middle">Party::new(v, v_blinding, n)</text>
+<line x1="250" y1="142" x2="250" y2="560" stroke="#2f6fb5" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="580" y="92" width="280" height="50" rx="6" fill="#ffffff" stroke="#c06a12" stroke-width="2"/>
+<text class="msg" x="720" y="113" text-anchor="middle" fill="#c06a12">Dealer</text>
+<text class="call" x="720" y="132" text-anchor="middle">Dealer::new(n, m)</text>
+<line x1="720" y1="142" x2="720" y2="560" stroke="#c06a12" stroke-width="2" stroke-dasharray="5 4"/>
+<text class="call" x="238" y="172" text-anchor="end">assign_position(j)</text>
+<polyline points="250,205 720,205" fill="none" stroke="#2f6fb5" stroke-width="2" marker-end="url(#arrow-2f6fb5)"/>
+<text class="msg" x="485" y="195" text-anchor="middle" fill="#2f6fb5">BitCommitment</text>
+<text class="m" x="485" y="227" text-anchor="middle" xml:space="preserve"><tspan class="i">V</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">, </tspan><tspan class="i">A</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">, </tspan><tspan class="i">S</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan></text>
+<text class="call" x="732" y="232" text-anchor="start">receive_bit_commitments</text>
+<polyline points="720,285 250,285" fill="none" stroke="#c06a12" stroke-width="2" marker-end="url(#arrow-c06a12)"/>
+<text class="msg" x="485" y="275" text-anchor="middle" fill="#c06a12">BitChallenge</text>
+<text class="m" x="485" y="307" text-anchor="middle" xml:space="preserve"><tspan class="i">y</tspan><tspan>, </tspan><tspan class="i">z</tspan></text>
+<text class="call" x="238" y="312" text-anchor="end">apply_challenge</text>
+<polyline points="250,365 720,365" fill="none" stroke="#2f6fb5" stroke-width="2" marker-end="url(#arrow-2f6fb5)"/>
+<text class="msg" x="485" y="355" text-anchor="middle" fill="#2f6fb5">PolyCommitment</text>
+<text class="m" x="485" y="387" text-anchor="middle" xml:space="preserve"><tspan class="i">T</tspan><tspan font-size="72%" dy="5.5">1, </tspan><tspan class="i" font-size="72%">j</tspan><tspan dy="-5.5">, </tspan><tspan class="i">T</tspan><tspan font-size="72%" dy="5.5">2, </tspan><tspan class="i" font-size="72%">j</tspan></text>
+<text class="call" x="732" y="392" text-anchor="start">receive_poly_commitments</text>
+<polyline points="720,445 250,445" fill="none" stroke="#c06a12" stroke-width="2" marker-end="url(#arrow-c06a12)"/>
+<text class="msg" x="485" y="435" text-anchor="middle" fill="#c06a12">PolyChallenge</text>
+<text class="m" x="485" y="467" text-anchor="middle" xml:space="preserve"><tspan class="i">x</tspan></text>
+<text class="call" x="238" y="472" text-anchor="end">apply_challenge</text>
+<polyline points="250,525 720,525" fill="none" stroke="#2f6fb5" stroke-width="2" marker-end="url(#arrow-2f6fb5)"/>
+<text class="msg" x="485" y="515" text-anchor="middle" fill="#2f6fb5">ProofShare</text>
+<text class="m" x="485" y="547" text-anchor="middle" xml:space="preserve"><tspan class="i">t</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">(</tspan><tspan class="i">x</tspan><tspan>), </tspan><tspan class="i">t̃</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">(</tspan><tspan class="i">x</tspan><tspan>), </tspan><tspan class="i">ẽ</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">, </tspan><tspan class="b">l</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">(</tspan><tspan class="i">x</tspan><tspan>), </tspan><tspan class="b">r</tspan><tspan class="i" font-size="72%" dy="5.5">j</tspan><tspan dy="-5.5">(</tspan><tspan class="i">x</tspan><tspan>)</tspan></text>
+<text class="call" x="732" y="552" text-anchor="start">receive_shares</text>
+<polyline points="720,560 720,588" fill="none" stroke="#c06a12" stroke-width="2" marker-end="url(#arrow-c06a12)"/>
+<rect x="630" y="590" width="180" height="36" rx="6" fill="#ffffff" stroke="#c06a12" stroke-width="2"/>
+<text class="msg" x="720" y="613" text-anchor="middle" fill="#c06a12">RangeProof</text>
+</svg>

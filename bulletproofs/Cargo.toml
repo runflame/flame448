@@ -1,0 +1,66 @@
+[package]
+name = "bulletproofs"
+version = "0.1.0"
+authors = ["Cathie Yun <cathieyun@gmail.com>",
+           "Henry de Valence <hdevalence@hdevalence.ca>",
+           "Oleg Andreev <oleganza@gmail.com>"]
+readme = "README.md"
+license = "MIT"
+categories = ["cryptography"]
+keywords = ["cryptography", "crypto", "decaf448", "zero-knowledge", "bulletproofs"]
+description = "A pure-Rust implementation of Bulletproofs using decaf448"
+edition = "2021"
+
+[dependencies]
+decaf448 = { path = "../decaf448", default-features = false, features = ["serde", "alloc", "rand_core", "digest", "zeroize"] }
+subtle = { version = "2", default-features = false }
+sha3 = { version = "0.10", default-features = false }
+digest = { version = "0.10", default-features = false }
+rand_core = { version = "0.6", default-features = false, features = ["alloc"] }
+rand = { version = "0.8", default-features = false, features = ["std_rng"], optional = true }
+
+byteorder = { version = "1", default-features = false }
+serde = { version = "1", default-features = false, features = ["alloc"] }
+serde_derive = { version = "1", default-features = false }
+thiserror = { version = "1", optional = true }
+merlin = { version = "3", default-features = false }
+zeroize = { version = "1", default-features = false }
+
+[dev-dependencies]
+hex = "0.4"
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+bincode = "1"
+rand_chacha = "0.3"
+
+[features]
+default = ["std"]
+yoloproofs = []
+std = ["rand", "rand/std", "thiserror"]
+
+[[test]]
+name = "range_proof"
+
+[[test]]
+name = "r1cs"
+required-features = ["yoloproofs"]
+
+[[test]]
+name = "checkpoint"
+required-features = ["yoloproofs"]
+
+[[bench]]
+name = "range_proof"
+harness = false
+
+[[bench]]
+name = "generators"
+harness = false
+
+[[bench]]
+name = "r1cs"
+harness = false
+required-features = ["yoloproofs"]
+
+[[bench]]
+name = "linear_proof"
+harness = false

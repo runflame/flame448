@@ -1,0 +1,32 @@
+# flame448: the Flame cryptography stack over decaf448 (Ed448-Goldilocks).
+#
+# A workspace of its own, apart from the Ristretto-based crates in the
+# repository root: the two stacks share crate names (bulletproofs, starsig,
+# musig, spacesuit), and one workspace cannot hold two packages of one name.
+#
+# Members are listed bottom-up, in dependency order.
+[workspace]
+resolver = "3"
+
+members = [
+    "decaf448",
+    "bulletproofs",
+    "starsig",
+    "musig",
+    "spacesuit",
+]
+
+# Proving and verifying are unbearably slow without optimizations, so the
+# group arithmetic and the proof system are optimized in dev builds too. Debug
+# assertions and overflow checks stay on, which is what the limb-bound tests
+# rely on.
+[profile.dev.package.decaf448]
+opt-level = 3
+
+[profile.dev.package.bulletproofs]
+opt-level = 3
+
+# The same Merlin fork the repository root pins (it adds the `dynamic-labels`
+# feature flamevm uses), so both stacks hash transcripts with the same code.
+[patch.crates-io]
+merlin = { git = "https://github.com/runflame/merlin", rev = "fcc51efb4fc0b47e1a004cfe3aef65f47c5612f0" }

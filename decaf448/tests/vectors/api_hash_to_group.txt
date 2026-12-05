@@ -1,0 +1,14 @@
+# decaf448 hashing to the group: DecafPoint::hash_from_bytes::<Shake256> and DecafPoint::from_hash.
+# Computed with Python's hashlib and the reference model tools/decaf448_ref.py, on edwards448
+# (RFC) and on the twisted curve (TWISTED), which agree:
+#   out = hashlib.shake_256(message).digest(112)
+#   encoding = RFC.encode(RFC.from_uniform_bytes(out))
+# Fields: message encoding
+#   message   the bytes that are hashed, never empty
+#   encoding  the 56-byte encoding of the element derived from the first 112 bytes of
+#             SHAKE256(message) by the element derivation function of RFC 9496, section 5.3.4
+
+616263 1a73334224866a8ad5f4c5eeb421654e0817c86862435a0112c732a897e8425d2e13e47f7b05e7222f5f3087564bb673dbcfa36d62e83f71
+6465636166343438206861736820746f2067726f7570 36e9cfc29202cb57c8e1615da7b959bf81bcc8c0274f1aee87488c2bf1eaef71066a72f02af61f2f86be0e76f8cff893e50ef903d1300de1
+42756c6c657470726f6f66733a20506564657273656e20626c696e64696e672067656e657261746f72 c0eba2cd05b1f3293b769eda6119100e3d8b8c272cdc0b9f59bd69ded49bd83b4f399ff0660ba53dd948aee7f607f76387ebfed2f308290d
+000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7 924acb7ca21f55f7aeaba72ec8fc922f93a1d2ce971c17d912a2bf96db7930b2ea684496671cd33f493fc3ec7cfcb844e7ff5298316cdf52

@@ -1,0 +1,75 @@
+[package]
+name = "decaf448"
+version = "0.1.0"
+authors = ["Oleg Andreev <oleganza@gmail.com>"]
+edition = "2021"
+license = "Apache-2.0"
+categories = ["cryptography", "no-std"]
+keywords = ["cryptography", "crypto", "decaf", "decaf448", "ed448"]
+description = "A pure-Rust implementation of group operations on decaf448, the prime-order group of RFC 9496 over Ed448-Goldilocks"
+
+[dependencies]
+digest = { version = "0.10", default-features = false, optional = true }
+rand_core = { version = "0.6.4", default-features = false, optional = true }
+# The Serialize and Deserialize impls are written by hand, so the library
+# does not need serde's derive macros or anything they pull in.
+serde = { version = "1.0", default-features = false, optional = true }
+subtle = { version = "2.3.0", default-features = false }
+zeroize = { version = "1", default-features = false, optional = true }
+
+# The vector backend exists on x86_64 only.  Its functions are compiled for
+# AVX2 one by one, through the attribute macros of the derive crate (a generic
+# helper with nothing of Curve25519 in it), whatever the build as a whole
+# targets; `cpufeatures` finds out at run time whether they may be called.
+# Not below 0.2.8: older versions take the word of CPUID for AVX2 and do not
+# check that the operating system has enabled the 256-bit registers.
+[target.'cfg(target_arch = "x86_64")'.dependencies]
+cpufeatures = "0.2.8"
+curve25519-dalek-derive = "0.1"
+
+[dev-dependencies]
+bincode = "1"
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+# The crate itself, with the test-only `__internals` feature: it reaches the
+# library whenever tests, benchmarks or doctests are built, in every feature
+# set, and never an ordinary build.  No default features, so that
+# `cargo test --no-default-features` still tests what it says.
+decaf448 = { path = ".", default-features = false, features = ["__internals"] }
+hex = "0.4"
+rand = "0.8"
+rand_core = { version = "0.6", default-features = false, features = ["getrandom"] }
+# tests/api_parity.rs derives both traits for structs around the public types.
+serde = { version = "1.0", features = ["derive"] }
+sha3 = "0.10"
+
+# The benchmarks are those of benches/; without this, `cargo bench` would
+# also hand criterion's arguments to the test harness of the library, which
+# does not know them.
+[lib]
+bench = false
+
+[[bench]]
+name = "decaf448_benchmarks"
+harness = false
+required-features = ["alloc"]
+
+[features]
+default = ["alloc", "precomputed-tables", "zeroize"]
+alloc = ["zeroize?/alloc"]
+precomputed-tables = []
+digest = ["dep:digest"]
+rand_core = ["dep:rand_core"]
+serde = ["dep:serde"]
+zeroize = ["dep:zeroize"]
+# Not part of the API: compiles the hidden module `decaf448::__internals`,
+# through which the integration tests and the benchmarks of this crate reach
+# the field arithmetic, the function MAP and the doubling formulas.  The
+# dev-dependency of the crate on itself turns it on for them; nothing else
+# should.
+__internals = []
+
+# `--cfg decaf448_backend="serial"` among the compiler flags forces the serial
+# backend on every target.  Declaring the name here keeps the compiler from
+# warning that it does not know it.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(decaf448_backend, values("serial"))'] }

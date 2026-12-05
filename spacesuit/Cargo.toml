@@ -1,0 +1,33 @@
+[package]
+name = "spacesuit"
+version = "0.1.0"
+authors = ["Henry de Valence <hdevalence@hdevalence.ca>", "Cathie Yun <cathieyun@gmail.com>", "Oleg Andreev <oleganza@gmail.com>"]
+edition = "2021"
+readme = "README.md"
+license = "Apache-2.0"
+description = "A pure-Rust implementation of the Cloak confidential assets protocol, using Bulletproofs over decaf448"
+
+[dependencies]
+thiserror = "1"
+merlin = "3"
+rand = "0.8"
+subtle = "2"
+decaf448 = { path = "../decaf448", features = ["serde", "rand_core"] }
+serde = { version = "1.0", features = ["derive"] }
+
+[dependencies.bulletproofs]
+path = "../bulletproofs"
+features = ["yoloproofs"]
+
+[features]
+default = []
+
+[dev-dependencies]
+hex = "0.4"
+bincode = "1"
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+rand_chacha = "0.3"
+
+[[bench]]
+name = "spacesuit"
+harness = false
