@@ -2,8 +2,8 @@
 
 Python scripts that define what the Rust crate must compute and that produce
 every number nobody should type by hand. They need Python 3.9 or later and
-nothing beyond its standard library. Run them from any directory; paths are
-resolved relative to the script.
+the standard library. The OpenSSL cross-check additionally requires an
+OpenSSL executable with Ed448 support. Paths resolve relative to the script.
 
 ## `decaf448_ref.py`: the reference model
 
@@ -65,6 +65,14 @@ bytes.
 Operands of the field files are canonical unless the table says otherwise.
 They cover 0, 1, 2, `p - 1`, `p - 2`, `(p - 1)/2`, `2^224` and its neighbours,
 patterns that sit on 56-bit limb boundaries, and random values.
+
+## Independent generator products
+
+`gen_openssl_vectors.py --check` derives 16 Ed448 public keys with OpenSSL
+and uses the RFC model only for encoding. Each Rust test run reads the frozen
+products. To verify them with a particular OpenSSL installation, run
+
+    python3 tools/gen_openssl_vectors.py --check --openssl /path/to/openssl
 
 ## `check_spec.py`: the specification, executed
 

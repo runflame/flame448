@@ -1,3 +1,10 @@
+// This port is based on work by isis agora lovecruft, Henry de Valence, and Brian Smith
+// in curve25519-dalek (src/scalar.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// Portions Copyright 2017 Brian Smith
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Scalars: integers modulo the order of the decaf448 group.
 //!
 //! The decaf448 group has the prime order
@@ -33,8 +40,8 @@
 //! * From 56 arbitrary bytes: [`Scalar::from_bytes_mod_order`] reads an
 //!   integer below 2^448 and reduces it.
 //! * From 112 uniformly random bytes: [`Scalar::from_bytes_mod_order_wide`]
-//!   reads an integer below 2^896 and reduces it, which gives a uniformly
-//!   distributed scalar.  Challenges derived from a transcript or a hash
+//!   reads an integer below 2^896 and reduces it, giving a scalar within
+//!   negligible statistical distance of uniform.  Challenges derived from a transcript or a hash
 //!   are made this way.
 //! * From a random number generator: `Scalar::random`, with the `rand_core`
 //!   feature.
@@ -194,7 +201,7 @@ impl Scalar {
         UnpackedScalar::montgomery_reduce(&xR).pack()
     }
 
-    /// Draws a uniformly distributed scalar from a random number generator.
+    /// Draws a scalar within negligible statistical distance of uniform.
     ///
     /// The generator must be cryptographically secure, which is what the
     /// `CryptoRngCore` bound (`CryptoRng` + `RngCore`) asks for.  It
@@ -363,6 +370,7 @@ impl Scalar {
     /// assert_eq!(scalars[2], Scalar::from(5u64).invert());
     /// assert_eq!(all_inverted, Scalar::from(30u64).invert());
     /// ```
+    // Dalek’s optimized batch inversion is based on work by Sean Bowe and Daira Hopwood.
     #[cfg(feature = "alloc")]
     pub fn batch_invert(inputs: &mut [Scalar]) -> Scalar {
         // Montgomery's trick.  With p_i = x_0 * ... * x_(i-1), the inverse

@@ -1,3 +1,6 @@
+// This module is based on work by Andrew Moon on scalar arithmetic in
+// curve25519-dalek. The modulus, radix and reduction bounds here are for decaf448.
+
 //! Scalars modulo the group order, unpacked into eight 56-bit limbs.
 //!
 //! The order of the decaf448 group is the 446-bit prime

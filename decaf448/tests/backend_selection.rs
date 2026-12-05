@@ -22,7 +22,7 @@
 //! the serial code.  A run that is meant for one backend therefore says so:
 //! with `DECAF448_EXPECT_BACKEND=avx2` or `=serial` in the environment of
 //! the tests, the suite fails on any other backend.  The workflow that the
-//! workspace keeps for continuous integration, `ci/flame448.yml`, sets it
+//! workspace keeps for continuous integration, `.github/workflows/decaf448.yml`, sets it
 //! in each of its configurations.
 //!
 //! The name of the backend comes from `decaf448::__internals`, a hidden

@@ -1,7 +1,8 @@
 [package]
 name = "musig"
 version = "0.1.0"
-authors = ["Cathie Yun <cathieyun@gmail.com>", "Oleg Andreev <oleganza@gmail.com>"]
+# This port is based on work by Cathie Yun and Oleg Andreev
+# on the original Ristretto implementation.
 edition = "2021"
 readme = "README.md"
 license = "Apache-2.0"

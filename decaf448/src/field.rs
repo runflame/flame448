@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/field.rs).
+// Copyright (c) 2016-2021 isis agora lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Field arithmetic modulo p = 2^448 − 2^224 − 1.
 //!
 //! [`FieldElement`] names the field element type of the arithmetic backend,
@@ -151,6 +157,9 @@ impl FieldElement {
             input.conditional_assign(&(&inverse * slot), nonzero);
             inverse.conditional_assign(&without_input, nonzero);
         }
+
+        #[cfg(feature = "zeroize")]
+        zeroize::Zeroize::zeroize(&mut before);
     }
 
     /// Computes the square root of `u/v` or of `−u/v`, whichever exists:

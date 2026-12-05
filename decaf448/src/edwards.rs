@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/edwards.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2020 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Points of the twisted Edwards curve that decaf448 is computed on.
 //!
 //! A decaf448 group element is a pair of points of the curve
@@ -130,6 +136,9 @@ impl Zeroize for EdwardsPoint {
     /// still a point.
     fn zeroize(&mut self) {
         self.X.zeroize();
+        // An ordinary assignment can be elided when the point is dropped.
+        self.Y.zeroize();
+        self.Z.zeroize();
         self.Y = FieldElement::ONE;
         self.Z = FieldElement::ONE;
         self.T.zeroize();

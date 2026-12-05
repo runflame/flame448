@@ -168,9 +168,10 @@ differs on purpose. Each crate documents its own cases; in short:
   its public items are those of the original.
 
 The manifests keep the dependencies of the originals at the same major
-versions, with `decaf448` in place of `curve25519-dalek`, and the licenses
-and authors of the originals: MIT for `bulletproofs` and `starsig`,
-Apache-2.0 for `musig`, `spacesuit` and `decaf448`. One thing is missing
+versions, with `decaf448` in place of `curve25519-dalek`, and credit the
+authors of the original implementations. The protocol crates retain their original
+licenses. The `decaf448` crate includes Apache-2.0 port code and BSD-3-Clause
+material from `curve25519-dalek`. One thing is missing
 from all four: the feature `nightly`, and with it `docs` of `bulletproofs`.
 They passed on features of `curve25519-dalek` and `subtle` that have no
 counterpart here, so a dependent that names `nightly` has to drop it. The
@@ -302,7 +303,7 @@ No long constant and no expected value in this workspace was typed by hand.
 ### decaf448
 
 The scripts in [`decaf448/tools/`](decaf448/tools/README.md) need Python 3.9
-or later and nothing but its standard library.
+or later. The independent Ed448 generator check also uses OpenSSL.
 
 | Script | What it produces |
 |--------|------------------|
@@ -411,28 +412,14 @@ of [Testing each backend](#testing-each-backend) as well.
 
 ### Continuous integration
 
-No continuous integration runs these checks yet. The workflows of the
-repository call `cargo` at its root, which is another workspace, and do not
-reach this one.
+[The decaf448 workflow](.github/workflows/decaf448.yml) tests the group crate
+on x86_64 Linux with runtime dispatch, compile-time AVX2, and forced serial
+arithmetic. Each job asserts which backend it used and runs with all features
+and with default features disabled. The serial job also checks the generated
+constants, tables, vectors and representation formulas.
 
-[`ci/flame448.yml`](ci/flame448.yml) is a workflow for GitHub Actions that
-does. It runs clippy and the tests of all five crates in the three x86_64
-configurations, each with `DECAF448_EXPECT_BACKEND` set, and then the
-formatting check, the documentation, the builds of the benchmarks and of
-the libraries without `std`, and the generator scripts with `--check`. A
-hosted runner is expected to have a processor with AVX2, and a step of the
-workflow fails if it has not. So this is where the vector backend would
-first run on such a processor, and first be chosen at run time by the check
-that an ordinary build makes. Started by hand, the workflow also times
-`decaf448` on both backends.
-
-The file does nothing where it lies: GitHub reads workflows from
-`.github/workflows` at the root of a repository and from nowhere else. To
-turn it on, copy it there; that changes what the repository runs on every
-push, and is left to its owner. GitHub has never run the file. Its commands
-have been run by hand on an Apple Silicon Mac, those of the tests for
-x86_64 under Rosetta 2, where the configuration that chooses at run time
-ends on the serial backend. Nothing has run on Linux.
+[`ci/flame448.yml`](ci/flame448.yml) is the separate full-workspace template
+for a parent repository that contains this workspace under `flame448/`.
 
 ## What has been verified
 
@@ -472,14 +459,13 @@ ends on the serial backend. Nothing has run on Linux.
 
 * **The AVX2 backend has never run on a processor with AVX2.** All of its
   code has been executed under Rosetta 2 only. It is tested for correctness
-  there and nowhere else. The workflow of
-  [Continuous integration](#continuous-integration) would run it on one,
-  and has not been turned on.
+  there and nowhere else. The [decaf448 workflow](.github/workflows/decaf448.yml)
+  is configured to exercise it on an x86_64 Linux runner.
 * **There are no performance figures for the AVX2 backend**, and no claim
   that it is faster than the serial one. The point at which the
   variable-time sums switch from Straus's method to Pippenger's, and the
   digit widths of the latter, were measured for the serial backend and are
-  used unchanged for the vector one. The job `bench` of that workflow times
+  used unchanged for the vector one. The job `bench` of the full-workspace template times
   both backends on one machine, which is enough to see which is faster and
   not enough to choose thresholds.
 * **The run-time choice of the vector backend is not covered by a test run
@@ -518,8 +504,9 @@ ends on the serial backend. Nothing has run on Linux.
 * **Timings** exist for the serial backend on one Apple M-series machine
   (the table in the README of `decaf448`, one benchmark in that of
   `bulletproofs`). Nothing else has been measured.
-* **Constant-time behaviour** is a property of the sources. Nobody has
-  examined the machine code or measured it.
+* **Constant-time behaviour** depends on the compiler and target. The
+  [decaf448 review](decaf448/docs/port-review.md) describes the release-code
+  spot checks. Leakage across compilers and processors remains unmeasured.
 * **No audit.** Neither the group crate nor any protocol above it has had
   an independent security review.
 

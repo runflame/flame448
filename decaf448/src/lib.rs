@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/lib.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! The decaf448 prime-order group, in pure Rust.
 //!
 //! decaf448 is the group that [RFC 9496] builds from edwards448, Mike
@@ -5,8 +11,9 @@
 //! cofactor 4; the encoding removes it, so that protocols get a group of
 //! prime order in which every element has exactly one 56-byte encoding.
 //!
-//! The crate is organised like `curve25519-dalek`, with decaf448 in the
-//! place of ristretto255.  Its building blocks are:
+//! This port is based on work by isis agora lovecruft and Henry de Valence
+//! on `curve25519-dalek`. Its public group API follows ristretto255 in
+//! version 4.1.3. Its building blocks are:
 //!
 //! * [`decaf`]: the group itself.  [`DecafPoint`] is a group element and
 //!   [`CompressedDecaf`] its 56-byte encoding.
@@ -42,11 +49,10 @@
 //! | the same, with some P_i known in advance | `VartimeDecafPrecomputation` | variable |
 //! | a·A + b·B | [`DecafPoint::vartime_double_scalar_mul_basepoint`] | variable |
 //!
-//! Everything is constant time unless its name, or the name of its trait
-//! or type, says `vartime`: the sequence of operations and of memory
-//! accesses does not depend on the scalars or the points.  The
-//! variable-time functions are faster and are meant for public data, such
-//! as the two sides of a verification equation.
+//! Scalar and group arithmetic use constant-time algorithms unless the
+//! operation, trait or type is marked `vartime`. Variable-time operations
+//! take public inputs, such as the terms of a verification equation.
+//! Formatting and error handling can reveal information about their inputs.
 //!
 //! # Features
 //!

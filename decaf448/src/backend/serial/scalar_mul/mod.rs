@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/backend/serial/scalar_mul/mod.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Scalar multiplication on top of the serial point arithmetic.
 //!
 //! The algorithms here are written against the curve models of

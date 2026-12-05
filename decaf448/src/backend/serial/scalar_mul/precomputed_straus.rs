@@ -1,3 +1,8 @@
+// This port is based on work by Henry de Valence
+// in curve25519-dalek (src/backend/serial/scalar_mul/precomputed_straus.rs).
+// Copyright (c) 2019 Henry de Valence.
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Straus's method with tables that are prepared ahead of time.
 
 #![allow(non_snake_case)]

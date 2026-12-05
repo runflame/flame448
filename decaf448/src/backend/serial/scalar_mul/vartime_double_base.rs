@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/backend/serial/scalar_mul/vartime_double_base.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Variable-time computation of a·A + b·B for the generator B.
 
 #![allow(non_snake_case)]

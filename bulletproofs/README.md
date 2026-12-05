@@ -449,8 +449,8 @@ change has to keep.
 
 ## About
 
-The original implementation is the work of Henry de Valence, Cathie Yun and
-Oleg Andreev. This crate is its port to `decaf448` for the Flame project.
+This port is based on work by Henry de Valence, Cathie Yun, and Oleg Andreev
+on the original Bulletproofs implementation over Ristretto.
 
 The crate is distributed under the MIT license of the original, whose
 copyright notice and terms are in the file `LICENSE.txt` in the sources of

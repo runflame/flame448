@@ -270,6 +270,23 @@ Return the 56-byte little-endian encoding of the canonical representative of
 function returns `invsqrt = 0` and `s = 0`: both representatives of the
 identity encode as 56 zero bytes with no special case.
 
+**Encoding a batch of doubles.** For an affine representative `(x, y)`, put
+`h = 2 - y² + x²`. Section 5 gives the double as
+`(2xy/(y²-x²), (y²+x²)/h)`. For `x ≠ 0`, its quartic lift under φ̂ in
+section 3 has `s = x/y` and `t = h/y²`, by substitution in the isogeny.
+Here `y ≠ 0` since −1 is nonsquare, and the doubling denominators are
+nonzero on H. The decoder selects the lift with non-negative
+`2s·SQRT_MINUS_D/t = 2xy·SQRT_MINUS_D/h`. If this is negative, the lift
+`(1/s, -t/s²)` in the same coset reverses its sign. Taking the
+non-negative representative of the selected s gives the encoding.
+
+In projective coordinates put `H₂ = 2Z² - Y² + X²` and batch-invert
+`XY·H₂`. With inverse `v`, the sign test uses
+`2·SQRT_MINUS_D·(XY)²·v`, and the two candidate encodings before taking
+the absolute value are `X²·H₂·v` and `Y²·H₂·v`. The zero-preserving
+batch inversion gives `v = 0` for either identity representative, so the
+same operations return the identity encoding.
+
 ### 6.3 Equals
 
 Two internal representations `(x1, y1, z1, t1)` and `(x2, y2, z2, t2)` are

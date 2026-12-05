@@ -125,6 +125,18 @@ fn basepoint_multiples() {
     }
 }
 
+// OpenSSL computes these products on edwards448. The fixture generator
+// converts its public keys to decaf448 encodings without multiplying a point.
+#[test]
+fn generator_products_from_openssl_ed448_keys() {
+    let cases = load(include_str!("vectors/openssl_ed448_products.txt"), 2, 16);
+    for case in cases {
+        let k = scalar(&case, 0);
+        assert_is(&DecafPoint::mul_base(&k), &case, 1);
+        assert_is(&(DECAF_BASEPOINT_POINT * k), &case, 1);
+    }
+}
+
 #[test]
 fn basepoint_mul() {
     for case in load(include_str!("vectors/decaf_basepoint_mul.txt"), 2, 200) {

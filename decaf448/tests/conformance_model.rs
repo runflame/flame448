@@ -420,3 +420,22 @@ fn double_base_products() {
         }
     }
 }
+
+#[cfg(feature = "alloc")]
+#[test]
+fn batch_double_encodings_match_edwards448_model() {
+    let mut points = Vec::new();
+    let mut expected = Vec::new();
+    for case in cases_tagged("double", 32) {
+        for point in representatives(&case, 1) {
+            points.push(point);
+            expected.push(CompressedDecaf(case.bytes(2)));
+        }
+    }
+    for n in [0, 1, points.len()] {
+        assert_eq!(
+            DecafPoint::double_and_compress_batch(&points[..n]),
+            expected[..n]
+        );
+    }
+}

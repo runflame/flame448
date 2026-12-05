@@ -419,6 +419,12 @@ fn basepoint_table_in_every_form_used() {
     // flamevm/src/tests/test_helpers.rs:28 re-exports the constant.
     use decaf448::constants::DECAF_BASEPOINT_TABLE;
 
+    // Dalek exposes both methods without importing the BasepointTable trait.
+    let base = element(8);
+    let table = decaf448::decaf::DecafBasepointTable::create(&base);
+    assert_eq!(table.basepoint(), base);
+    assert_eq!(&table * &scalar(29), base * scalar(29));
+
     let secret = scalar(30);
     let tweak = scalar(31);
     let expected = DECAF_BASEPOINT_POINT * secret;

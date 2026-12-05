@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/backend/serial/curve_models/mod.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! The coordinate systems that the serial point arithmetic moves between.
 //!
 //! Points are kept on the twisted Edwards curve

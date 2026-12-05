@@ -192,7 +192,6 @@ mod decaf_benches {
     #[cfg(feature = "precomputed-tables")]
     fn basepoint_table_creation<M: Measurement>(c: &mut BenchmarkGroup<'_, M>) {
         use decaf448::decaf::DecafBasepointTable;
-        use decaf448::traits::BasepointTable;
 
         let mut rng = rng();
         let P = random_point(&mut rng);

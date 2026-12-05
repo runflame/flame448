@@ -185,9 +185,8 @@ cargo bench -p spacesuit
 
 ## About
 
-Spacesuit began as a research project sponsored by Interstellar,
-developed by Henry de Valence, Cathie Yun, and Oleg Andreev. This crate
-carries their design over to `decaf448`.
+This port is based on work by Henry de Valence, Cathie Yun, and Oleg Andreev
+on the original Spacesuit project, sponsored by Interstellar.
 
 [spec]: spec.md
 [bp_website]: https://crypto.stanford.edu/bulletproofs/

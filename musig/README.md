@@ -12,7 +12,7 @@ Key aggregation and multi-message signing are implemented from the paper
 
 * [Specification](docs/musig-spec.md)
 
-This is the decaf448 counterpart of the Ristretto-based `musig` crate in the repository root.
+This port is based on work by Cathie Yun and Oleg Andreev on the original Ristretto-based `musig` crate.
 The protocols, the transcript labels and the API are the same, but for the four [differences](#differences-from-the-ristretto-crate) listed below,
 in which this crate is stricter or more careful than that one; the group, and with it the size of every scalar, key and signature, is different.
 Plain signatures and their verification, alone and in batches, come from the [starsig](../starsig) crate, whose types this crate re-exports.

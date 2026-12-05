@@ -1,0 +1,50 @@
+name: decaf448
+
+on:
+  pull_request:
+    paths: ['decaf448/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/decaf448.yml']
+  push:
+    branches: [main]
+    paths: ['decaf448/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/decaf448.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: runtime dispatch
+            rustflags: ''
+            backend: avx2
+          - mode: AVX2 intrinsics and limb bounds
+            rustflags: '-C target-feature=+avx2'
+            backend: avx2
+          - mode: portable arithmetic
+            rustflags: '--cfg decaf448_backend="serial"'
+            backend: serial
+    name: ${{ matrix.mode }}
+    env:
+      RUSTFLAGS: ${{ matrix.rustflags }}
+      DECAF448_EXPECT_BACKEND: ${{ matrix.backend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.backend == 'avx2'
+        run: grep -qw avx2 /proc/cpuinfo
+      - run: cargo test --locked -p decaf448 --all-features
+      - run: cargo test --locked -p decaf448 --no-default-features
+      - if: matrix.backend == 'serial'
+        working-directory: decaf448
+        run: |
+          for generator in gen_field_constants gen_scalar_vectors gen_curve_constants gen_vectors gen_tables gen_avx2_tables; do
+            python3 "tools/$generator.py" --check
+          done
+          python3 tools/gen_openssl_vectors.py --check
+          python3 tools/check_spec.py
+          python3 tests/conformance_rfc9496_model.py --check

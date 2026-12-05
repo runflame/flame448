@@ -1,3 +1,8 @@
+// This port is based on work by Oleg Andreev
+// in curve25519-dalek (src/backend/serial/scalar_mul/pippenger.rs).
+// Copyright (c) 2019 Oleg Andreev
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Pippenger's method for a sum of many products: the bucket method.
 
 #![allow(non_snake_case)]

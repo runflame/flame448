@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/backend/serial/u64/mod.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2018 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Arithmetic on `u64` limbs with `u128` products.
 //!
 //! Both the scalars and the field elements of decaf448 are 448-bit

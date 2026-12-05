@@ -3,6 +3,15 @@
 A pure-Rust implementation of decaf448, the prime-order group that
 [RFC 9496] builds from Mike Hamburg's Ed448-Goldilocks curve.
 
+This port is based on work by isis agora lovecruft and Henry de Valence on
+[curve25519-dalek 4.1.3](https://github.com/dalek-cryptography/curve25519-dalek/tree/5312a0311ec40df95be953eacfa8a11b9a34bc54/curve25519-dalek).
+Dalek credits Andrew Moon for scalar arithmetic, Brian Smith for its scalar
+inversion chain, Sean Bowe and Daira Hopwood for batch inversion, Tony
+Arcieri for `no_std` and `zeroize` support, and Oleg Andreev for Pippenger
+multiplication. The [upstream notices](LICENSE-curve25519-dalek) preserve
+the attribution to Adam Langley's earlier Go implementation. Port-specific code is covered by
+[Apache-2.0](LICENSE-APACHE).
+
 edwards448 has 4ℓ points for a 446-bit prime ℓ. Decaf is Hamburg's technique
 for taking the cofactor 4 out of the picture: the encoding and the equality
 test are defined so that what a caller holds is an element of a group of
@@ -142,8 +151,9 @@ the table at the top. What else it meets:
   `from_hash`, for scalars and for points, are generic over
   `digest::ExtendableOutput` and read 112 bytes of output, so
   `RistrettoPoint::hash_from_bytes::<Sha3_512>` becomes
-  `DecafPoint::hash_from_bytes::<Shake256>`. A 64-byte digest has too few
-  bytes.
+  `DecafPoint::hash_from_bytes::<Shake256>`. RFC 9496 requires 112 bytes for group derivation. Section 5.4 also
+  describes a 64-byte scalar reduction. To reproduce that reduction,
+  zero-extend the little-endian input to 112 bytes.
 * **`constants::BASEPOINT_ORDER` is `[u8; 56]`**, the little-endian bytes of
   ℓ, because ℓ is not a canonical scalar. The constant of `curve25519-dalek`
   is a `Scalar`, and deprecated.
@@ -151,9 +161,8 @@ the table at the top. What else it meets:
   `CompressedRistretto` derives its equality.
 * **Only the group is public.** There are no Edwards or Montgomery points,
   no X448 and no Ed448, hence no clamping (`mul_base_clamped`,
-  `clamp_integer`) and no `VartimeEdwardsPrecomputation`. There is no
-  `double_and_compress_batch` and there are no `group` or `ff` trait
-  impls, none of which this repository uses.
+  `clamp_integer`) and no `VartimeEdwardsPrecomputation`. The optional
+  `group` and `ff` trait implementations are absent.
 
 `serde` behaves as in `curve25519-dalek`: scalars and points are validated
 when read, compressed points are not.
@@ -162,7 +171,7 @@ when read, compressed points are not.
 
 | Feature | Default | What it adds |
 |---------|---------|--------------|
-| `alloc` | yes | The multiscalar traits for `DecafPoint`, `VartimeDecafPrecomputation`, `Scalar::batch_invert`. |
+| `alloc` | yes | The multiscalar traits for `DecafPoint`, `VartimeDecafPrecomputation`, `Scalar::batch_invert`, `DecafPoint::double_and_compress_batch`. |
 | `precomputed-tables` | yes | `DECAF_BASEPOINT_TABLE`, `DecafBasepointTable`, and the constant tables that `mul_base` and `vartime_double_scalar_mul_basepoint` read. About 98 kB of read-only data, and about 115 kB on x86_64, where the AVX2 backend has a table of 16 kB of its own. |
 | `zeroize` | yes | `Zeroize` for scalars and points, and wiping of the scalar recodings inside the constant-time multiplications. |
 | `rand_core` | no | `Scalar::random` and `DecafPoint::random`. |
@@ -296,7 +305,8 @@ statements.
 ## Constants, tables and test vectors
 
 No constant in the sources was typed by hand. The scripts in
-[`tools/`](tools/README.md) need Python 3 and its standard library only:
+[`tools/`](tools/README.md) use Python 3. The independent Ed448 product
+check also invokes OpenSSL:
 
 * `decaf448_ref.py` is a reference model of the group in both
   representations, checked against every vector of RFC 9496 and against
@@ -306,6 +316,8 @@ No constant in the sources was typed by hand. The scripts in
   arithmetic and of the curve, and the tables of `tests/rfc9496.rs`.
 * `gen_vectors.py` and `gen_scalar_vectors.py` write the files of
   `tests/vectors/`, which the integration tests replay.
+* `gen_openssl_vectors.py` uses OpenSSL to derive Ed448 public keys and
+  converts them to decaf448 encodings to check generator multiplication.
 * `gen_tables.py` writes `src/backend/serial/u64/basepoint_tables.rs`, one
   of the two generated Rust files: the radix-16 table of the generator and
   its 64 odd multiples. A unit test builds both tables again at run time
@@ -374,9 +386,8 @@ backend. `cargo bench` prints the name of the backend before its figures.
 The first configuration follows the processor, and passes on the serial code
 where there is no AVX2 to find. A run that is meant for one backend names it
 in its environment: with `DECAF448_EXPECT_BACKEND=avx2`, or `=serial`,
-`tests/backend_selection.rs` fails on any other. The workflow that the
-workspace keeps for continuous integration, [`ci/flame448.yml`](../ci/flame448.yml),
-sets the variable in each of the three configurations.
+`tests/backend_selection.rs` fails on any other. The [decaf448 workflow](../.github/workflows/decaf448.yml) sets the variable
+in each of the three configurations.
 
 On Apple Silicon the x86_64 binaries run under Rosetta 2, which executes
 AVX2 instructions and does not report AVX2 to the run-time check: the first
@@ -473,7 +484,8 @@ before returning, and `Scalar` and `DecafPoint` implement `Zeroize`. Values
 the caller holds are the caller's to wipe.
 
 **Limits.** Constant-time behaviour is a property of the source and of the
-compiler's translation of it; nothing here checks the machine code. The
+compiler's translation. The [port review](docs/port-review.md) records the
+release-code spot checks and their scope. The
 vector backend has been tested under Rosetta 2 only, not on a processor with
 AVX2. The crate has not been audited.
 

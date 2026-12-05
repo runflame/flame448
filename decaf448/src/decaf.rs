@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/ristretto.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2020 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! The decaf448 group: a group of prime order built from edwards448.
 //!
 //! edwards448, Mike Hamburg's "Goldilocks" curve, has 4ℓ points for a
@@ -108,6 +114,9 @@
 
 // The coordinates of a point are written in upper case, as in the formulas.
 #![allow(non_snake_case)]
+
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
 
 use core::array::TryFromSliceError;
 use core::borrow::Borrow;
@@ -468,6 +477,57 @@ impl DecafPoint {
         s.conditional_negate(s_is_negative);
 
         CompressedDecaf(s.to_bytes())
+    }
+
+    /// Encodes the double of each input element, in input order, using one
+    /// field inversion for the batch. An empty iterator gives an empty vector.
+    #[cfg(feature = "alloc")]
+    pub fn double_and_compress_batch<'a, I>(points: I) -> Vec<CompressedDecaf>
+    where
+        I: IntoIterator<Item = &'a DecafPoint>,
+    {
+        // See docs/decaf448-twisted.md, section 6.2. For a double the
+        // quartic coordinate s is ±X/Y or ±Y/X. One batch inversion
+        // supplies both ratios and the sign test that chooses between them.
+        // Collect references first so neither scratch buffer reallocates
+        // with point coordinates still in its old allocation.
+        let points: Vec<_> = points.into_iter().collect();
+        if points.is_empty() {
+            return Vec::new();
+        }
+        let mut denominators = Vec::with_capacity(points.len());
+        let mut numerators = Vec::with_capacity(points.len());
+        for point in points {
+            let p = &point.0;
+            let xx = p.X.square();
+            let yy = p.Y.square();
+            let xy = &p.X * &p.Y;
+            let h = &p.Z.square2() - &(&yy - &xx);
+            denominators.push(&xy * &h);
+
+            let xy2 = xy.square();
+            let sign = &constants::SQRT_MINUS_D * &(&xy2 + &xy2);
+            numerators.push([&xx * &h, &yy * &h, sign]);
+        }
+        FieldElement::batch_invert(&mut denominators);
+
+        let encodings = numerators
+            .iter()
+            .zip(&denominators)
+            .map(|([direct, reciprocal, sign], inv)| {
+                // inv = 1/(XY·h), or zero for either identity representative.
+                let flip = (sign * inv).is_negative();
+                let mut s = &FieldElement::conditional_select(direct, reciprocal, flip) * inv;
+                s.conditional_negate(s.is_negative());
+                CompressedDecaf(s.to_bytes())
+            })
+            .collect();
+        #[cfg(feature = "zeroize")]
+        {
+            numerators.zeroize();
+            denominators.zeroize();
+        }
+        encodings
     }
 
     /// Returns the two curve points that represent this element: the one
@@ -1056,20 +1116,32 @@ impl DecafPoint {
 /// ```
 #[cfg(feature = "precomputed-tables")]
 #[derive(Clone, Debug)]
+#[repr(transparent)]
 pub struct DecafBasepointTable(pub(crate) EdwardsBasepointTable);
+
+#[cfg(feature = "precomputed-tables")]
+impl DecafBasepointTable {
+    /// Builds the table of the multiples of `basepoint`.
+    pub fn create(basepoint: &DecafPoint) -> DecafBasepointTable {
+        DecafBasepointTable(EdwardsBasepointTable::create(&basepoint.0))
+    }
+
+    /// Returns the element the table was built for.
+    pub fn basepoint(&self) -> DecafPoint {
+        DecafPoint(self.0.basepoint())
+    }
+}
 
 #[cfg(feature = "precomputed-tables")]
 impl BasepointTable for DecafBasepointTable {
     type Point = DecafPoint;
 
-    /// Builds the table of the multiples of `basepoint`.
-    fn create(basepoint: &DecafPoint) -> DecafBasepointTable {
-        DecafBasepointTable(EdwardsBasepointTable::create(&basepoint.0))
+    fn create(basepoint: &DecafPoint) -> Self {
+        Self::create(basepoint)
     }
 
-    /// Returns the element the table was built for.
     fn basepoint(&self) -> DecafPoint {
-        DecafPoint(self.0.basepoint())
+        self.basepoint()
     }
 
     /// Multiplies the basepoint by `scalar`, in constant time.

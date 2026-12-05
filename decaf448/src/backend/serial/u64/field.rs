@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/backend/serial/u64/field.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Field elements modulo p = 2^448 − 2^224 − 1, in eight 56-bit limbs.
 //!
 //! The field of edwards448 is the integers modulo the prime

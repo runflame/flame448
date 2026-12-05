@@ -1,3 +1,9 @@
+// This port is based on work by isis agora lovecruft and Henry de Valence
+// in curve25519-dalek (src/traits.rs).
+// Copyright (c) 2016-2021 isis lovecruft
+// Copyright (c) 2016-2019 Henry de Valence
+// See LICENSE-curve25519-dalek for the upstream license.
+
 //! Traits shared by the point types of the crate.
 //!
 //! The public traits describe what protocols ask of a group element without
@@ -33,7 +39,7 @@
 //!
 //! Every function whose running time depends on its inputs has `vartime`
 //! in its name or is a method of a trait that has it, the `optional_`
-//! methods included.  Everything else in the crate is constant time.
+//! methods included. Use `MultiscalarMul` when the inputs include secrets.
 
 // Points are written in upper case, as in the formulas.
 #![allow(non_snake_case)]

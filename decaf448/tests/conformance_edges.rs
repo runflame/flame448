@@ -842,7 +842,6 @@ fn multiples_of_the_generator_by_every_route() {
     #[cfg(feature = "precomputed-tables")]
     {
         use decaf448::constants::DECAF_BASEPOINT_TABLE;
-        use decaf448::traits::BasepointTable;
 
         assert_eq!(DECAF_BASEPOINT_TABLE.basepoint(), DECAF_BASEPOINT_POINT);
         assert_eq!(

@@ -1,9 +1,10 @@
 [package]
 name = "decaf448"
 version = "0.1.0"
+# The curve25519-dalek port is based on work by isis agora lovecruft and Henry de Valence.
 authors = ["Oleg Andreev <oleganza@gmail.com>"]
 edition = "2021"
-license = "Apache-2.0"
+license = "Apache-2.0 AND BSD-3-Clause"
 categories = ["cryptography", "no-std"]
 keywords = ["cryptography", "crypto", "decaf", "decaf448", "ed448"]
 description = "A pure-Rust implementation of group operations on decaf448, the prime-order group of RFC 9496 over Ed448-Goldilocks"

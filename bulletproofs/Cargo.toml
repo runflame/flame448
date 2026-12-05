@@ -1,9 +1,8 @@
 [package]
 name = "bulletproofs"
 version = "0.1.0"
-authors = ["Cathie Yun <cathieyun@gmail.com>",
-           "Henry de Valence <hdevalence@hdevalence.ca>",
-           "Oleg Andreev <oleganza@gmail.com>"]
+# This port is based on work by Cathie Yun, Henry de Valence, and Oleg Andreev
+# on the original Ristretto implementation.
 readme = "README.md"
 license = "MIT"
 categories = ["cryptography"]

@@ -1,7 +1,8 @@
 [package]
 name = "starsig"
 version = "0.1.0"
-authors = ["Oleg Andreev <oleganza@gmail.com>", "Cathie Yun <cathieyun@gmail.com>"]
+# This port is based on work by Oleg Andreev and Cathie Yun
+# on the original Ristretto implementation.
 edition = "2021"
 readme = "README.md"
 license = "MIT"
