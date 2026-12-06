@@ -16,7 +16,8 @@ rand_core = { version = "0.6.4", default-features = false, optional = true }
 # does not need serde's derive macros or anything they pull in.
 serde = { version = "1.0", default-features = false, optional = true }
 subtle = { version = "2.3.0", default-features = false }
-zeroize = { version = "1", default-features = false, optional = true }
+# Zeroizing implements AsRef for the Straus scratch buffer from 1.5.5 onward.
+zeroize = { version = "1.5.5", default-features = false, optional = true }
 
 # The vector backend exists on x86_64 only.  Its functions are compiled for
 # AVX2 one by one, through the attribute macros of the derive crate (a generic
@@ -31,6 +32,8 @@ curve25519-dalek-derive = "0.1"
 [dev-dependencies]
 bincode = "1"
 criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+# The shared API tests compile identical consumer code against the original Flame baseline.
+curve25519-dalek = { version = "=4.1.3", features = ["digest", "rand_core", "serde"] }
 # The crate itself, with the test-only `__internals` feature: it reaches the
 # library whenever tests, benchmarks or doctests are built, in every feature
 # set, and never an ordinary build.  No default features, so that

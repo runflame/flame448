@@ -15,6 +15,42 @@ side-channel evaluation and independent review of the subgroup and limb
 invariants. [Upstream source](https://github.com/dalek-cryptography/curve25519-dalek/tree/5312a0311ec40df95be953eacfa8a11b9a34bc54/curve25519-dalek)
 and [RFC 9496 §5](https://www.rfc-editor.org/rfc/rfc9496#section-5).
 
+## Follow-up review of `fe41f4d`
+
+The six consumer tests in [dalek_contract.rs](../tests/dalek_contract.rs)
+each run against both published Dalek 4.1.3 and this port. They cover
+canonical wire formats and rejection, fixed- and variable-base products,
+multiscalar multiplication, batch operations, table construction,
+incremental hashes, RNG trait objects and serde. The shared code uses each
+group's types, widths and hash function. Dalek is a test dependency only.
+
+| Finding | Change and verification |
+|---|---|
+| Scalar batch inversion allocated two limb arrays per input | The port now follows Dalek's in-place Montgomery algorithm. An allocator test checks one 64-byte prefix per scalar and zero bytes for an empty batch. Debug builds check for zero before modifying the input. Release builds retain the documented all-zero result for a batch containing zero. |
+| Constant-time Straus erased recoded scalars only on normal return | Both backends allocate the digit buffer to the actual point count and guard it before calling the scalar iterator. A release-mode allocator probe inspected the first digit of a synthetic scalar immediately before freeing the allocation, on success and after the iterator unwound. With `zeroize` it read zero in both cases. With the feature disabled it read the original digit in both cases. |
+| An erroneous iterator count could silently truncate a multiscalar sum | The serial and AVX2 backends verify the actual number of terms before returning a sum. The exact-size-hint requirement remains compatible with Dalek. Regression tests exercise missing scalars and missing points in both Straus and Pippenger. |
+| Debug formatting exposed the internal point representative | `DecafPoint` now formats its canonical encoding. A basepoint table formats its canonical basepoint. This deliberately differs from Dalek's diagnostic output. Tests check equal output for different representatives of the same element. |
+
+All 44 Decaf448 vectors in draft-05 Appendix B matched the checked-in
+fixtures byte for byte. They comprise 16 generator multiples, 21 rejected
+encodings and seven derivations from 112-byte inputs to 56-byte outputs. The Rust suites
+exercise these vectors. The Noble implementation independently matched the
+entire 1,000-case Rust conformance corpus, including all 370 invalid
+encodings and 146 element derivations. The full Python model self-test
+passed all 14 groups of checks, including 3,000 random generator products.
+[Draft-05 Appendix B](https://www.ietf.org/archive/id/draft-irtf-cfrg-ristretto255-decaf448-05.html#name-test-vectors-for-decaf448)
+· [Independent check](../tools/noble/check.cjs).
+
+The all-feature workspace suite passed on ARM64. The Decaf448 suite
+passed in release on ARM64 and in debug and release with AVX2 under
+Rosetta. Minimal and allocation-only feature suites passed, as did the
+minimal wasm32 build. The workflow now includes release builds, the
+allocation-only suite and the Noble cross-check. A native x86_64 run of
+this revision, physical leakage measurements and independent review of
+the arithmetic invariants remain outstanding.
+
+## Initial review
+
 | Area | Finding and disposition |
 |---|---|
 | Public prime-order API | Compared the point, compressed point, scalar, table, precomputation, arithmetic operators and MSM traits. The port lacked the inherent table methods `create` and `basepoint` and the allocating point method `double_and_compress_batch`. All three now accept the corresponding Dalek call forms. Existing trait-based callers retain their methods. |
@@ -26,7 +62,7 @@ and [RFC 9496 §5](https://www.rfc-editor.org/rfc/rfc9496#section-5).
 | Attribution | Checked all 30 corresponding source modules with named upstream authors, including `ristretto.rs` → `decaf.rs`. Each identifies the upstream source and says “based on work by” with its named authors. The upstream license and Go notices match the packaged Dalek file byte for byte. Cargo packages both license texts. The four protocol crates credit their original authors in prose and omit the inherited package-author lists. |
 | Continuous testing | The workspace template assumes a parent repository and is inactive here. A crate-specific workflow in this checkout exercises x86_64 runtime dispatch, forced AVX2 and forced serial, checks the selected backend and regenerates fixtures. A successful hosted run remains outstanding. |
 
-## Verification
+### Initial verification
 
 The local runs used Rust 1.90.0 on Apple Silicon. The workspace suite with
 all features passed, as did the crate suite with default features disabled

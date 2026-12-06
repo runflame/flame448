@@ -530,21 +530,6 @@ impl DecafPoint {
         encodings
     }
 
-    /// Returns the two curve points that represent this element: the one
-    /// held, and its translate by the point (0, −1) of order two.
-    fn coset2(&self) -> [EdwardsPoint; 2] {
-        // Adding (0, -1) negates x and y, and leaves their product alone.
-        [
-            self.0,
-            EdwardsPoint {
-                X: -&self.0.X,
-                Y: -&self.0.Y,
-                Z: self.0.Z,
-                T: self.0.T,
-            },
-        ]
-    }
-
     /// Maps a field element to a group element: the function MAP of
     /// RFC 9496, section 5.3.4, after the reduction of its input.
     ///
@@ -1115,7 +1100,7 @@ impl DecafPoint {
 /// # }
 /// ```
 #[cfg(feature = "precomputed-tables")]
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 #[repr(transparent)]
 pub struct DecafBasepointTable(pub(crate) EdwardsBasepointTable);
 
@@ -1214,10 +1199,20 @@ impl Debug for CompressedDecaf {
 }
 
 impl Debug for DecafPoint {
-    /// Prints both curve points that represent the element.
+    /// Prints the canonical encoding, independent of the curve representative.
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        let coset = self.coset2();
-        write!(f, "DecafPoint: coset \n{:?}\n{:?}", coset[0], coset[1])
+        f.debug_tuple("DecafPoint")
+            .field(self.compress().as_bytes())
+            .finish()
+    }
+}
+
+#[cfg(feature = "precomputed-tables")]
+impl Debug for DecafBasepointTable {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_tuple("DecafBasepointTable")
+            .field(&self.basepoint())
+            .finish()
     }
 }
 
@@ -1261,7 +1256,13 @@ mod test {
 
     /// The same group element, held as the other of its two curve points.
     fn other_representative(P: &DecafPoint) -> DecafPoint {
-        DecafPoint(P.coset2()[1])
+        // Adding the point (0, −1) negates x and y and preserves their product.
+        DecafPoint(EdwardsPoint {
+            X: -&P.0.X,
+            Y: -&P.0.Y,
+            Z: P.0.Z,
+            T: P.0.T,
+        })
     }
 
     /// A random scalar.
@@ -1734,9 +1735,15 @@ mod test {
 
     #[test]
     fn debug_output() {
-        let text = format!("{:?}", G);
-        assert!(text.starts_with("DecafPoint: coset"));
-        assert_eq!(text.matches("EdwardsPoint").count(), 2);
+        for p in [DecafPoint::identity(), G, G + G] {
+            let expected = format!("DecafPoint({:?})", p.compress().as_bytes());
+            assert_eq!(format!("{p:?}"), expected);
+            assert_eq!(format!("{:?}", other_representative(&p)), expected);
+            assert_eq!(
+                format!("{:?}", p.compress().decompress().unwrap()),
+                expected
+            );
+        }
 
         let text = format!("{:?}", CompressedDecaf::identity());
         assert!(text.starts_with("CompressedDecaf: [0, 0, "));
@@ -2239,6 +2246,9 @@ mod test {
         let copy = table.clone();
         let s = Scalar::from(448u16);
         assert_eq!(&copy * &s, &table * &s);
-        assert!(format!("{:?}", table).starts_with("DecafBasepointTable(EdwardsBasepointTable(["));
+        let expected = format!("DecafBasepointTable({G:?})");
+        assert_eq!(format!("{table:?}"), expected);
+        let other = DecafBasepointTable::create(&other_representative(&G));
+        assert_eq!(format!("{other:?}"), expected);
     }
 }

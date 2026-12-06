@@ -62,13 +62,8 @@ pub mod spec {
                 .map(|point| LookupTable::<CachedPoint>::from(point.borrow()))
                 .collect();
 
-            // The digits spell out the scalars, and they live on the heap:
-            // they are wiped below, once the sum is done.
-            #[cfg_attr(not(feature = "zeroize"), allow(unused_mut))]
-            let mut scalar_digits: Vec<_> = scalars
-                .into_iter()
-                .map(|s| s.borrow().as_radix_16())
-                .collect();
+            let digits = crate::backend::straus_radix16_digits(scalars, lookup_tables.len());
+            let scalar_digits = digits.as_ref();
 
             let mut Q = ExtendedPoint::identity();
             for j in (0..112).rev() {
@@ -78,9 +73,6 @@ pub mod spec {
                     Q = &Q + &lookup_table_i.select(s_i[j]);
                 }
             }
-
-            #[cfg(feature = "zeroize")]
-            zeroize::Zeroize::zeroize(&mut scalar_digits);
 
             Q.into()
         }
@@ -116,6 +108,11 @@ pub mod spec {
                 .into_iter()
                 .map(|P_opt| P_opt.map(|P| NafLookupTable5::<CachedPoint>::from(&P)))
                 .collect::<Option<Vec<_>>>()?;
+            assert_eq!(
+                nafs.len(),
+                lookup_tables.len(),
+                "one scalar is needed for each point"
+            );
 
             let mut Q = ExtendedPoint::identity();
             for i in (0..447).rev() {

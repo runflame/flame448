@@ -14,6 +14,7 @@
 //!
 //! The allocator counts for each thread apart, so the other tests of the
 //! file and the test harness do not disturb a measurement.
+//! The same allocator measures the scratch space of scalar batch inversion.
 
 #![cfg(feature = "alloc")]
 // Points are written in upper case, as in the formulas.
@@ -36,11 +37,13 @@ thread_local! {
     // A plain number with no destructor: reading it allocates nothing, so
     // the allocator may use it.
     static HELD: Cell<isize> = const { Cell::new(0) };
+    static ALLOCATED: Cell<usize> = const { Cell::new(0) };
 }
 
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         HELD.with(|held| held.set(held.get() + layout.size() as isize));
+        ALLOCATED.with(|total| total.set(total.get().wrapping_add(layout.size())));
         // SAFETY: the caller's contract is that of the system allocator.
         unsafe { System.alloc(layout) }
     }
@@ -82,6 +85,18 @@ fn the_allocator_counts() {
     assert_eq!(held() - before, 1000);
     drop(block);
     assert_eq!(held(), before);
+}
+
+#[test]
+fn batch_inversion_allocates_one_prefix_per_scalar() {
+    for n in [0, 1, 37] {
+        let mut scalars = [Scalar::from(3u8); 37];
+        let before = ALLOCATED.with(Cell::get);
+        let result = Scalar::batch_invert(std::hint::black_box(&mut scalars[..n]));
+        let bytes = ALLOCATED.with(Cell::get).wrapping_sub(before);
+        assert_eq!(bytes, n * core::mem::size_of::<[u64; 8]>());
+        assert_eq!(result, scalars[..n].iter().product::<Scalar>());
+    }
 }
 
 #[test]

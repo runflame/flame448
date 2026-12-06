@@ -7,9 +7,9 @@
 //! cargo bench -p decaf448 -- --quick           # a rough figure for each, fast
 //! ```
 //!
-//! There are three groups: `scalar` for arithmetic modulo the group
-//! order, `decaf` for operations on single group elements, and
-//! `multiscalar` for sums of products at sizes from 1 to 1024.  The inputs
+//! The `field` group measures serial field arithmetic, `scalar` measures
+//! arithmetic modulo the group order, `decaf` covers single group elements, and
+//! `multiscalar` measures sums of products at sizes from 1 to 1024.  The inputs
 //! come from a seeded generator, so that two runs measure the same
 //! computations.
 //!
@@ -64,6 +64,30 @@ fn random_scalars(rng: &mut StdRng, n: usize) -> Vec<Scalar> {
 /// `n` random group elements.
 fn random_points(rng: &mut StdRng, n: usize) -> Vec<DecafPoint> {
     (0..n).map(|_| random_point(rng)).collect()
+}
+
+fn field_benches() {
+    use decaf448::__internals::FieldElement;
+
+    let mut bytes = [0; 56];
+    rng().fill_bytes(&mut bytes);
+    let factor = FieldElement::from_bytes(&bytes);
+    let mut c = Criterion::default().configure_from_args();
+    let mut group = c.benchmark_group("field");
+    group.bench_function("Chained multiplication", |b| {
+        let mut x = factor;
+        b.iter(|| {
+            x = &x * &factor;
+            black_box(&x);
+        });
+    });
+    group.bench_function("Chained squaring", |b| {
+        let mut x = factor;
+        b.iter(|| {
+            x = x.square();
+            black_box(&x);
+        });
+    });
 }
 
 mod scalar_benches {
@@ -397,6 +421,7 @@ fn report_backend() {
 
 criterion_main!(
     report_backend,
+    field_benches,
     scalar_benches::scalar_benches,
     decaf_benches::decaf_benches,
     multiscalar_benches::multiscalar_benches,

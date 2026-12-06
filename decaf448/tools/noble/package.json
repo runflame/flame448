@@ -1,0 +1,7 @@
+{
+  "name": "decaf448-conformance",
+  "private": true,
+  "dependencies": {
+    "@noble/curves": "1.2.0"
+  }
+}

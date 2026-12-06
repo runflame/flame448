@@ -122,10 +122,10 @@ pub trait MultiscalarMul {
     ///
     /// The two iterators are read in step, the i-th scalar with the i-th
     /// point, and it is an error to pass iterators of different lengths.
-    /// The implementation for [`DecafPoint`](crate::DecafPoint) checks
-    /// this before it starts and panics on a mismatch.  It goes by
-    /// `size_hint`, so both iterators must report their length exactly, as
-    /// slices, vectors and maps over them do.
+    /// Both iterators must report exact, equal size hints, as slices,
+    /// vectors and maps over them do. The implementation for
+    /// [`DecafPoint`](crate::DecafPoint) also checks the actual item counts
+    /// before returning a sum and panics on a mismatch.
     ///
     /// Both arguments are generic over the iterator and over whether its
     /// items are values or references, so that sequences can be passed
@@ -193,10 +193,10 @@ pub trait VartimeMultiscalarMul {
     ///
     /// The two iterators are read in step, the i-th scalar with the i-th
     /// point, and it is an error to pass iterators of different lengths.
-    /// The implementation for [`DecafPoint`](crate::DecafPoint) checks
-    /// this before it starts and panics on a mismatch.  It goes by
-    /// `size_hint`, so both iterators must report their length exactly, as
-    /// slices, vectors and maps over them do.
+    /// Both iterators must report exact, equal size hints, as slices,
+    /// vectors and maps over them do. The implementation for
+    /// [`DecafPoint`](crate::DecafPoint) also checks the actual item counts
+    /// before returning a sum and panics on a mismatch.
     ///
     /// # Example
     ///
@@ -246,10 +246,10 @@ pub trait VartimeMultiscalarMul {
     ///
     /// The two iterators are read in step, the i-th scalar with the i-th
     /// point, and it is an error to pass iterators of different lengths.
-    /// The implementation for [`DecafPoint`](crate::DecafPoint) checks
-    /// this before it starts and panics on a mismatch.  It goes by
-    /// `size_hint`, so both iterators must report their length exactly, as
-    /// slices, vectors and maps over them do.
+    /// Both iterators must report exact, equal size hints, as slices,
+    /// vectors and maps over them do. The implementation for
+    /// [`DecafPoint`](crate::DecafPoint) also checks the actual item counts
+    /// before returning a sum and panics on a mismatch.
     ///
     /// # Example
     ///

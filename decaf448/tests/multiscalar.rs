@@ -26,6 +26,54 @@ use decaf448::traits::{
 };
 use decaf448::{CompressedDecaf, DecafPoint, Scalar};
 
+#[test]
+fn a_bad_size_hint_cannot_truncate_a_sum() {
+    // Simulate an iterator with an off-by-one in its count.
+    struct OffByOne<I>(I);
+    impl<I: ExactSizeIterator> Iterator for OffByOne<I> {
+        type Item = I::Item;
+
+        fn next(&mut self) -> Option<Self::Item> {
+            self.0.next()
+        }
+
+        fn size_hint(&self) -> (usize, Option<usize>) {
+            let reported = self.0.len() + 1;
+            (reported, Some(reported))
+        }
+    }
+
+    for n in [2, 350] {
+        // Exercise constant-time Straus and both variable-time dispatch paths.
+        let scalars = vec![Scalar::ONE; n];
+        let points = vec![DECAF_BASEPOINT_POINT; n];
+        let short_scalars = || OffByOne(scalars[..n - 1].iter());
+        let short_points = || OffByOne(points[..n - 1].iter());
+        assert!(
+            std::panic::catch_unwind(|| DecafPoint::multiscalar_mul(short_scalars(), &points))
+                .is_err()
+        );
+        assert!(
+            std::panic::catch_unwind(|| DecafPoint::multiscalar_mul(&scalars, short_points()))
+                .is_err()
+        );
+        assert!(
+            std::panic::catch_unwind(|| DecafPoint::vartime_multiscalar_mul(
+                short_scalars(),
+                &points
+            ))
+            .is_err()
+        );
+        assert!(
+            std::panic::catch_unwind(|| DecafPoint::vartime_multiscalar_mul(
+                &scalars,
+                short_points()
+            ))
+            .is_err()
+        );
+    }
+}
+
 /// A scalar, an element and their product as the model computed it.
 #[derive(Copy, Clone)]
 struct Product {

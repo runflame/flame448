@@ -416,9 +416,9 @@ dev-dependency on itself; an ordinary build, and so every crate that depends
 on this one, does not contain the module. It is not part of the API, and the
 functions in it that return group elements accept any input.
 
-The benchmarks use criterion and cover scalar arithmetic, the group
-operations and the sums of products from 1 to 1024 terms. On one core of an
-Apple M-series machine the serial backend takes about:
+The Criterion benchmarks cover field and scalar arithmetic, group operations
+and sums of products from 1 to 1024 terms. The following Apple M-series
+measurements predate the Apple ARM64 carry optimization below.
 
 | Operation | Time |
 |-----------|------|
@@ -434,6 +434,43 @@ Apple M-series machine the serial backend takes about:
 | variable-time sum of 16, 256, 1024 products | 0.28 ms, 3.8 ms, 12 ms |
 | precomputed sum of 16, 256, 1024 static products | 0.17 ms, 2.0 ms, 7.8 ms |
 | `DecafBasepointTable::create` | 3.9 ms |
+
+### Apple Silicon
+
+On Apple ARM64, field multiplication and squaring carry the low and high
+224-bit halves independently and fold the two outgoing carries using
+2⁴⁴⁸ ≡ 2²²⁴ + 1 modulo p. The compiler selects this code for the ordinary
+release build. The `field/` benchmark group measures each kernel on a chain
+of dependent results.
+
+The table gives medians from 12 interleaved release runs on an Apple M3
+with Rust 1.90.0 and default features.
+
+| Operation | Single carry chain | Two carry chains |
+|---|---:|---:|
+| Field multiplication | 23.2 ns | 18.2 ns |
+| Field squaring | 18.8 ns | 14.7 ns |
+| Point compression | 8.98 µs | 7.10 µs |
+| Point decompression | 9.12 µs | 7.21 µs |
+| Fixed-base multiplication with the table | 21.0 µs | 20.4 µs |
+| Variable-base multiplication | 74.6 µs | 70.8 µs |
+| Variable-time sum of 64 products | 938 µs | 873 µs |
+
+Inputs were generated before timing. These are single-threaded measurements
+on one M3. To measure the kernels on another machine, run
+`cargo bench -p decaf448 --bench decaf448_benchmarks -- 'field/'`.
+
+In a separate M3 comparison with the two-chain implementation, compiling
+with `-C target-cpu=native` lowered median fixed-base multiplication time
+from 20.42 µs to 19.07 µs. Median field multiplication and squaring times
+changed by less than 1%.
+
+A two-lane NEON experiment using 28-bit limbs and widening multiply-adds
+took 26.9 ns per pair of independent field products on the same M3. Two
+products using the optimized serial kernel took 33.2 ns in that harness.
+Both inputs were already in the kernel's representation. Point addition
+and doubling are the next benchmarks for evaluating the cost of packing,
+lane shuffles and squaring in a NEON backend.
 
 ## Security level
 

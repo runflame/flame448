@@ -12,6 +12,18 @@ permissions:
   contents: read
 
 jobs:
+  apple-arm64:
+    runs-on: macos-15
+    env:
+      DECAF448_EXPECT_BACKEND: serial
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: test "$(uname -m)" = arm64
+      - run: cargo test --locked -p decaf448 --all-features
+      - run: cargo test --locked -p decaf448 --release --all-features
+
   test:
     runs-on: ubuntu-24.04
     strategy:
@@ -39,6 +51,26 @@ jobs:
         run: grep -qw avx2 /proc/cpuinfo
       - run: cargo test --locked -p decaf448 --all-features
       - run: cargo test --locked -p decaf448 --no-default-features
+      - if: matrix.mode != 'runtime dispatch'
+        run: cargo test --locked -p decaf448 --release --all-features
+      - if: matrix.backend == 'serial'
+        run: cargo test --locked -p decaf448 --no-default-features --features alloc
+      - if: matrix.backend == 'serial'
+        working-directory: decaf448/tools/noble
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node check.cjs
+      - name: Check experimental IFMA field multiplication
+        if: matrix.backend == 'serial'
+        working-directory: decaf448
+        run: |
+          rustc -O -D warnings tools/ifma_probe.rs -o "$RUNNER_TEMP/ifma-probe"
+          if grep -qw avx512ifma /proc/cpuinfo && grep -qw avx512vl /proc/cpuinfo && grep -qw avx2 /proc/cpuinfo; then
+            python3 tools/ifma_model.py --probe "$RUNNER_TEMP/ifma-probe"
+          else
+            python3 tools/ifma_model.py
+            echo 'IFMA field model passed. Native IFMA execution was skipped on this CPU.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: matrix.backend == 'serial'
         working-directory: decaf448
         run: |
@@ -47,4 +79,5 @@ jobs:
           done
           python3 tools/gen_openssl_vectors.py --check
           python3 tools/check_spec.py
+          python3 tools/decaf448_ref.py
           python3 tests/conformance_rfc9496_model.py --check

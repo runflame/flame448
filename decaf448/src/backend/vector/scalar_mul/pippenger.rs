@@ -79,12 +79,20 @@ pub mod spec {
             // Every position scans all the pairs, so the digits and the
             // points are laid out next to each other.
             let scalars = scalars.map(|s| s.borrow().as_radix_2w(w));
-            let points =
+            let mut points =
                 points.map(|P_opt| P_opt.map(|P| CachedPoint::from(ExtendedPoint::from(P))));
             let scalars_points = scalars
-                .zip(points)
-                .map(|(digits, P_opt)| P_opt.map(|P| (digits, P)))
+                .map(|digits| {
+                    points
+                        .next()
+                        .expect("one scalar is needed for each point")
+                        .map(|p| (digits, p))
+                })
                 .collect::<Option<Vec<_>>>()?;
+            assert!(
+                points.next().is_none(),
+                "one scalar is needed for each point"
+            );
 
             // buckets[k] collects the points whose digit has magnitude
             // k + 1.

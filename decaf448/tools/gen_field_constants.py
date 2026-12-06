@@ -383,19 +383,24 @@ def model_fold(low, high, mid, trace, op):
         if k < 3:
             c[k] += trace.note(op + ": mid - low", mid[k + 4] - low[k + 4], U128)
             c[4 + k] += mid[k + 4] + high[k + 4]
-    out = [0] * 8
-    carry = 0
-    for i in range(8):
-        t = trace.note(op + ": column plus carry", c[i] + carry, U128)
-        out[i] = t & MASK
-        carry = t >> LIMB_BITS
-    trace.note(op + ": carry out of the top limb", carry, U128)
-    for i in (0, 4):
-        t = out[i] + carry
-        out[i] = t & MASK
-        out[i + 1] += trace.note(op + ": carry of the wrapped carry", t >> LIMB_BITS, U64)
-    for limb in out:
-        trace.note(op + ": output limb", limb, U64)
+    # Replay the single chain and the two independent Apple ARM64 chains.
+    for split in (False, True):
+        out = [0] * 8
+        carry = middle = 0
+        for i in range(8):
+            if split and i == 4:
+                middle, carry = carry, 0
+            t = trace.note(op + ": column plus carry", c[i] + carry, U128)
+            out[i] = t & MASK
+            carry = t >> LIMB_BITS
+        trace.note(op + ": carry out of the top limb", carry, U128)
+        for i, incoming in ((0, carry), (4, carry + middle)):
+            t = trace.note(op + ": folded carry plus limb", out[i] + incoming, 1 << 69)
+            out[i] = t & MASK
+            out[i + 1] += trace.note(op + ": carry of the wrapped carry", t >> LIMB_BITS, 1 << 13)
+        for limb in out:
+            trace.note(op + ": output limb", limb, U64)
+        assert value_of(out) % P == value_of(c) % P
     return out
 
 

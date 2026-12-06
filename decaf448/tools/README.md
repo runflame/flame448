@@ -1,9 +1,9 @@
 # decaf448 tools
 
-Python scripts that define what the Rust crate must compute and that produce
-every number nobody should type by hand. They need Python 3.9 or later and
-the standard library. The OpenSSL cross-check additionally requires an
-OpenSSL executable with Ed448 support. Paths resolve relative to the script.
+The Python scripts define the reference arithmetic and generate the constants
+and test vectors. They need Python 3.9 or later and the standard library.
+The OpenSSL cross-check uses an OpenSSL executable with Ed448 support.
+The Noble cross-check uses Node.js and npm. Paths resolve relative to the script.
 
 ## `decaf448_ref.py`: the reference model
 
@@ -73,6 +73,30 @@ and uses the RFC model only for encoding. Each Rust test run reads the frozen
 products. To verify them with a particular OpenSSL installation, run
 
     python3 tools/gen_openssl_vectors.py --check --openssl /path/to/openssl
+
+## Independent Decaf448 implementation
+
+`tools/noble/check.cjs` checks all 1,000 cases in the Rust conformance
+corpus against `@noble/curves` 1.2.0. It checks point arithmetic,
+decoding and rejection, scalar products, and the map from 112 uniform
+bytes. The lockfile pins both JavaScript packages and their archive
+integrity hashes. Run from the crate directory with Node.js and npm.
+
+    npm ci --prefix tools/noble --ignore-scripts --no-audit --no-fund
+    node tools/noble/check.cjs
+
+## Experimental IFMA field multiplication
+
+[Design and bounds](../docs/ifma.md). From the crate directory, run the
+arithmetic model on any host. On an x86_64 machine with AVX-512IFMA and
+AVX-512VL, the second command pair also compares every output limb from the
+four-lane Rust kernel against the model. The probe uses stable Rust 1.89 or
+later and checks CPU and OS support at runtime.
+
+    python3 tools/ifma_model.py
+
+    rustc -O tools/ifma_probe.rs -o /tmp/decaf448-ifma-probe
+    python3 tools/ifma_model.py --probe /tmp/decaf448-ifma-probe
 
 ## `check_spec.py`: the specification, executed
 

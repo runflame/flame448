@@ -86,13 +86,8 @@ impl MultiscalarMul for Straus {
             .map(|point| LookupTable::<ProjectiveNielsPoint>::from(point.borrow()))
             .collect();
 
-        // The digits spell out the scalars, and they live on the heap: they
-        // are wiped below, once the sum is done.
-        #[cfg_attr(not(feature = "zeroize"), allow(unused_mut))]
-        let mut scalar_digits: Vec<_> = scalars
-            .into_iter()
-            .map(|s| s.borrow().as_radix_16())
-            .collect();
+        let digits = crate::backend::straus_radix16_digits(scalars, lookup_tables.len());
+        let scalar_digits = digits.as_ref();
 
         let mut Q = EdwardsPoint::identity();
         for j in (0..112).rev() {
@@ -103,9 +98,6 @@ impl MultiscalarMul for Straus {
                 Q = (&Q + &R_i).as_extended();
             }
         }
-
-        #[cfg(feature = "zeroize")]
-        zeroize::Zeroize::zeroize(&mut scalar_digits);
 
         Q
     }
@@ -142,6 +134,11 @@ impl VartimeMultiscalarMul for Straus {
             .into_iter()
             .map(|P_opt| P_opt.map(|P| NafLookupTable5::<ProjectiveNielsPoint>::from(&P)))
             .collect::<Option<Vec<_>>>()?;
+        assert_eq!(
+            nafs.len(),
+            lookup_tables.len(),
+            "one scalar is needed for each point"
+        );
 
         // The running sum stays projective between bit positions: a
         // doubling reads no more, and the extended form is computed only

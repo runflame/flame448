@@ -382,34 +382,40 @@ impl Scalar {
         // form, and a Montgomery product of a plain value with one in
         // Montgomery form is plain.
 
-        // First pass: scratch[i] = (P_i, X_i).
-        let mut scratch: Vec<(UnpackedScalar, UnpackedScalar)> = Vec::with_capacity(inputs.len());
+        // Check before modifying the slice. Scan the entire batch even on error.
+        debug_assert!(
+            bool::from(
+                inputs
+                    .iter()
+                    .fold(Choice::from(1), |ok, x| ok & !x.ct_eq(&Scalar::ZERO))
+            ),
+            "batch inversion requires nonzero scalars"
+        );
+
+        // Keep P_i in scratch and X_i in the caller's slot, as in Dalek.
+        let mut scratch = Vec::with_capacity(inputs.len());
         let mut acc = constants::R; // P_0, the number 1
-        for input in inputs.iter() {
+        for input in inputs.iter_mut() {
+            scratch.push(acc);
             let x = input.unpack().as_montgomery();
-            scratch.push((acc, x));
+            *input = x.pack();
             acc = UnpackedScalar::montgomery_mul(&acc, &x);
         }
-
-        // The product is zero exactly when one of the inputs is.
-        debug_assert!(acc.pack() != Scalar::ZERO);
 
         // 1 / p_n, as a plain value.
         let mut acc = acc.montgomery_invert().from_montgomery();
         let ret = acc.pack();
 
         // Second pass, from the last input down: acc is 1 / p_(i+1).
-        for (input, (prefix, x)) in inputs.iter_mut().zip(scratch.iter()).rev() {
+        for (input, prefix) in inputs.iter_mut().zip(scratch.iter()).rev() {
+            let next = UnpackedScalar::montgomery_mul(&acc, &input.unpack());
             *input = UnpackedScalar::montgomery_mul(&acc, prefix).pack(); // p_i / p_(i+1)
-            acc = UnpackedScalar::montgomery_mul(&acc, x); // x_i / p_(i+1) = 1 / p_i
+            acc = next; // x_i / p_(i+1) = 1 / p_i
         }
 
         // The scratch space holds products of possibly secret scalars.
         #[cfg(feature = "zeroize")]
-        for (prefix, x) in scratch.iter_mut() {
-            prefix.zeroize();
-            x.zeroize();
-        }
+        scratch.zeroize();
 
         ret
     }

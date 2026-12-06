@@ -426,9 +426,8 @@ const PIPPENGER_THRESHOLD: usize = 350;
 ///
 /// # Panics
 ///
-/// Panics if the lengths differ, or if either hint is not exact: a length
-/// that cannot be checked before the computation would let a missing
-/// scalar or point pass for a shorter sum.
+/// Panics if the reported lengths differ or either hint is inexact.
+/// The backends also verify the actual term counts before returning a sum.
 #[cfg(feature = "alloc")]
 fn common_length<I: Iterator, J: Iterator>(scalars: &I, points: &J) -> usize {
     let (scalars_lower, scalars_upper) = scalars.size_hint();

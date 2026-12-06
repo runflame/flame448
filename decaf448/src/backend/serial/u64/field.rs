@@ -280,23 +280,37 @@ fn recombine(low: [u128; 7], high: [u128; 7], mid: [u128; 7]) -> FieldElement56 
         mid[3] - low[3],
     ];
 
-    // Carry from the bottom up.  A column with the carry of the column
-    // below it added is below 2^126, and its own carry is below 2^70.
+    // Even after adding the incoming carry, a column is below 2^126,
+    // so its outgoing carry is below 2^70.
     let mut limbs = [0u64; 8];
-    let mut carry = 0u128;
-    for (limb, column) in limbs.iter_mut().zip(columns) {
-        let t = column + carry;
-        *limb = (t as u64) & MASK;
-        carry = t >> 56;
-    }
+    let (middle, top) = if cfg!(all(target_arch = "aarch64", target_vendor = "apple")) {
+        // Carry the two 224-bit halves independently on Apple Silicon.
+        let (mut lo, mut hi) = (0u128, 0u128);
+        for i in 0..4 {
+            let x = columns[i] + lo;
+            let y = columns[i + 4] + hi;
+            limbs[i] = x as u64 & MASK;
+            limbs[i + 4] = y as u64 & MASK;
+            lo = x >> 56;
+            hi = y >> 56;
+        }
+        (lo, hi)
+    } else {
+        let mut carry = 0u128;
+        for (limb, column) in limbs.iter_mut().zip(columns) {
+            let t = column + carry;
+            *limb = t as u64 & MASK;
+            carry = t >> 56;
+        }
+        (0, carry)
+    };
 
-    // The carry out of the top limb counts multiples of 2^448 = φ², which
-    // is φ + 1: it is added to limbs 4 and 0.  The top column is
-    // `mid[3] - low[3]`, below 2^124, so this carry is below 2^69: too wide
-    // for a limb.  The two sums are carried one step further, which leaves
-    // limbs 1 and 5 below 2^56 + 2^13 and every other limb below 2^56.
-    let t0 = u128::from(limbs[0]) + carry;
-    let t4 = u128::from(limbs[4]) + carry;
+    // The middle carry has weight φ, and the top carry has weight φ² ≡ 1+φ.
+    // Columns 3 and 7 are below 2^123 and 2^124 respectively. Even after
+    // their incoming carries and the masked limb are included, t4 < 2^69.
+    // Thus only limbs 1 and 5 can exceed MASK, each by less than 2^13.
+    let t0 = u128::from(limbs[0]) + top;
+    let t4 = u128::from(limbs[4]) + top + middle;
     limbs[0] = (t0 as u64) & MASK;
     limbs[1] += (t0 >> 56) as u64;
     limbs[4] = (t4 as u64) & MASK;

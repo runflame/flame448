@@ -50,6 +50,36 @@
 use crate::edwards::EdwardsPoint;
 use crate::scalar::Scalar;
 
+/// Recode the scalars for constant-time Straus. Reserve from the actual
+/// point count so that secret digits never move to a new allocation.
+#[cfg(feature = "alloc")]
+fn straus_radix16_digits<I>(scalars: I, point_count: usize) -> impl AsRef<[[i8; 112]]>
+where
+    I: IntoIterator,
+    I::Item: core::borrow::Borrow<Scalar>,
+{
+    use core::borrow::Borrow;
+
+    let storage = alloc::vec::Vec::with_capacity(point_count);
+    // Install the guard before calling user-supplied iterator or Borrow code.
+    #[cfg(feature = "zeroize")]
+    let storage = zeroize::Zeroizing::new(storage);
+    let mut digits = storage;
+    for scalar in scalars {
+        assert!(
+            digits.len() < point_count,
+            "one scalar is needed for each point"
+        );
+        digits.push(scalar.borrow().as_radix_16());
+    }
+    assert_eq!(
+        digits.len(),
+        point_count,
+        "one scalar is needed for each point"
+    );
+    digits
+}
+
 pub mod serial;
 
 #[cfg(all(target_arch = "x86_64", not(decaf448_backend = "serial")))]
