@@ -22,7 +22,7 @@ byteorder = { version = "1", default-features = false }
 serde = { version = "1", default-features = false, features = ["alloc"] }
 serde_derive = { version = "1", default-features = false }
 thiserror = { version = "1", optional = true }
-merlin = { version = "3", default-features = false }
+merlin = { version = "3", path = "../merlin", default-features = false }
 zeroize = { version = "1", default-features = false }
 
 [dev-dependencies]

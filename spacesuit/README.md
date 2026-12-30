@@ -35,9 +35,8 @@ and a `SignedInteger` in `[-(2^64 - 1), 2^64 - 1]`. A negative quantity
 ## Security level
 
 `decaf448` offers about 224 bits of security against attacks on the
-discrete logarithm. The proofs are bound to [Merlin] transcripts, and Merlin
-is built on STROBE-128, so the Fiat-Shamir transform, and with it every
-proof of a cloaked transaction, is limited to roughly the 128-bit level.
+discrete logarithm. Cloak proofs use [Merlin] transcripts with
+STROBE-256/1600 from the [workspace fork](../merlin/README.md).
 
 ## Example
 

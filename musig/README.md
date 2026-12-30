@@ -670,4 +670,4 @@ None of them changes what a verifier computes or what goes into a transcript tha
 ## Security level
 
 decaf448 gives about 224 bits of security against discrete-logarithm attacks.
-The Merlin transcripts are built on STROBE-128, so the Fiat-Shamir transform caps the scheme at roughly the 128-bit level.
+The [workspace fork of Merlin](../merlin/README.md) uses STROBE-256/1600 for Fiat-Shamir challenges.

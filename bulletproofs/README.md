@@ -64,9 +64,8 @@ their code.
 ## Security level
 
 `decaf448` offers about 224 bits of security against attacks on the
-discrete logarithm. Merlin is built on STROBE-128, so the Fiat-Shamir
-transform, and with it every proof of this crate, is limited to roughly the
-128-bit level.
+discrete logarithm. Provers and verifiers use the workspace’s
+[Merlin fork](../merlin/README.md) with STROBE-256/1600 for Fiat-Shamir challenges.
 
 ## Example
 

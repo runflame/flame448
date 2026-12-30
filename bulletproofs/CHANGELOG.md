@@ -41,9 +41,8 @@ continued.
 * All the proofs and generators that the tests hold as hexadecimal strings
   are generated again, from fixed seeds. Each one names the ignored test
   that prints it.
-* The security level is stated in the README: about 224 bits for the
-  group, about 128 bits for every proof, because Merlin is built on
-  STROBE-128.
+* The local Merlin fork uses STROBE-256/1600. Proofs produced with
+  STROBE-128 require the previous verifier.
 
 ### Changed in behaviour
 

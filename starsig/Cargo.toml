@@ -12,7 +12,7 @@ description = "A pure-Rust implementation of Schnorr signatures using decaf448"
 
 [dependencies]
 thiserror = "1"
-merlin = "3"
+merlin = { version = "3", path = "../merlin" }
 rand_core = { version = "0.6", default-features = false }
 rand = "0.8"
 decaf448 = { path = "../decaf448", features = ["serde", "rand_core"] }

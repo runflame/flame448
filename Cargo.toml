@@ -10,6 +10,7 @@ resolver = "3"
 
 members = [
     "decaf448",
+    "merlin",
     "bulletproofs",
     "starsig",
     "musig",
@@ -25,8 +26,3 @@ opt-level = 3
 
 [profile.dev.package.bulletproofs]
 opt-level = 3
-
-# The same Merlin fork the repository root pins (it adds the `dynamic-labels`
-# feature flamevm uses), so both stacks hash transcripts with the same code.
-[patch.crates-io]
-merlin = { git = "https://github.com/runflame/merlin", rev = "fcc51efb4fc0b47e1a004cfe3aef65f47c5612f0" }

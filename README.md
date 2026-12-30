@@ -9,10 +9,9 @@ workspace holds the same protocols over [decaf448], the prime-order group
 that [RFC 9496] builds on Mike Hamburg's Ed448-Goldilocks curve: a group of
 a 446-bit order where ristretto255 has a 253-bit one.
 
-Every crate here was written anew for decaf448, with the Ristretto crate
-beside it as the model: the same modules, the same public names, the same
-protocols, transcript labels and order of messages. What changes is the
-group, and with it every size on the wire.
+The protocol crates follow their Ristretto counterparts in their public
+names, transcript labels and order of messages. They use decaf448 for
+group arithmetic and a local fork of Merlin for STROBE-256 transcripts.
 
 It is a workspace of its own because the packages keep the names of the
 originals, and Cargo does not allow two packages of one name in a workspace.
@@ -21,7 +20,8 @@ Nothing in the repository depends on these crates yet: `flamevm` still uses
 the Ristretto stack, and [Porting flamevm](#porting-flamevm) lists what
 moving it would take.
 
-All five crates are at version 0.1.0. None of them has been audited.
+The five decaf448 crates are at version 0.1.0. The Merlin fork is based on
+version 3.0.0. This workspace has not been audited.
 
 ## The crates
 
@@ -32,7 +32,13 @@ decaf448 ──► bulletproofs ──► spacesuit
 ```
 
 An arrow points from a crate to the crate that depends on it; `spacesuit`
-and `musig` use `decaf448` directly as well. Bottom-up:
+and `musig` use `decaf448` directly as well.
+
+**[`merlin`](merlin/README.md)** supplies transcripts to all four protocols.
+It uses STROBE-256/1600 with cSHAKE256. Applications passing transcripts
+to these crates must also use this fork. Switching from STROBE-128 changes
+challenges, transcript RNG output and MuSig aggregate keys. Earlier proofs
+and signatures require the earlier verifier.
 
 **[`decaf448`](decaf448/README.md)** is the group: `DecafPoint`,
 `CompressedDecaf` and `Scalar`, with addition, constant-time and
@@ -125,7 +131,7 @@ precommitment.
 
 | | Ristretto stack | flame448 |
 |---|---|---|
-| Fiat-Shamir transform | Merlin 3 transcripts | the same, from the same fork of `merlin` that the repository root pins |
+| Fiat-Shamir transform | Merlin 3 with STROBE-128 | [Merlin 3 with STROBE-256](merlin/README.md) |
 | labels, domain separators, order of messages | | unchanged, protocol by protocol |
 | a group element in a transcript | its 32-byte encoding | its 56-byte encoding |
 | a scalar in a transcript | 32 bytes, canonical | 56 bytes, canonical |
@@ -180,12 +186,9 @@ other features are as they were: `std` and `yoloproofs` of `bulletproofs`.
 ## Security level
 
 decaf448 gives about 224 bits of security against attacks on the discrete
-logarithm. The protocols of this workspace take their challenges from Merlin
-transcripts, and Merlin is built on STROBE-128, so the Fiat-Shamir transform
-caps signatures and proofs at roughly the 128-bit level. Nothing in the code
-tries to work around that. A stack that is to exceed the 128-bit level needs
-a different transcript construction, which is a change of every protocol
-here.
+logarithm. The Fiat-Shamir transcripts use STROBE-256/1600 with a 512-bit
+capacity. These figures describe the group and the transcript primitive
+individually.
 
 ## Backends
 
@@ -342,14 +345,14 @@ and `cargo clean` removes the copy under `target/`.
 
 ### The upper crates
 
-The proofs, signatures, keys and generators that the tests hold as
-hexadecimal strings were produced by the crates themselves, from fixed
-seeds. Each one is printed by an ignored test, and the comment above each
-string names it:
+The crates generate their own test vectors from fixed seeds. The Spacesuit
+proof also uses fresh blinding factors, so only its commitments repeat.
+The following ignored tests print the vectors.
 
 ```sh
 cargo test -p bulletproofs --all-features -- --ignored --nocapture print_golden
 cargo test -p bulletproofs --all-features --test range_proof -- --ignored --nocapture generate_test_vectors
+cargo test -p bulletproofs --test verify_rangeproof_factor_effects -- --ignored --nocapture print_the_transcript_after_a_fixed_proof
 cargo test -p starsig -- --ignored --nocapture print_frozen_signatures
 cargo test -p musig -- --ignored --nocapture print_frozen_vectors
 cargo test -p spacesuit --test spacesuit -- --ignored --nocapture print_frozen_proof
@@ -372,6 +375,7 @@ cargo test -p musig
 
 # the library builds without `std`
 cargo build -p decaf448 --no-default-features
+cargo build -p merlin --no-default-features
 cargo build -p bulletproofs --no-default-features
 
 # benchmarks (criterion); `--no-run` only compiles them
@@ -433,8 +437,9 @@ for a parent repository that contains this workspace under `flame448/`.
 * **The two backends against each other.** The vector code is compared with
   the serial code operation by operation, and the digests of
   `tests/avx2_parity_digest.rs` are the same in every configuration.
-* **The whole workspace in four configurations**, with all features, on an
-  Apple Silicon Mac with Rust 1.90.0: natively (1064 tests), for x86_64 with
+* **The workspace before the STROBE-256 change** ran in four configurations
+  with all features on an Apple Silicon Mac with Rust 1.90.0: natively
+  (1064 tests), for x86_64 with
   the backend chosen at run time (1064 tests, on the serial backend, which
   is what Rosetta 2 leads to), for x86_64 with AVX2 enabled at compile time
   (1171 tests, the additional ones being the tests of the vector code,
@@ -442,7 +447,10 @@ for a parent repository that contains this workspace under `flame448/`.
   forced (1064 tests). The third run is the upper crates on the vector
   backend. Each of the x86_64 runs named the backend it was meant for in
   `DECAF448_EXPECT_BACKEND`.
-  Clippy passes with `-D warnings` in the four configurations.
+  Clippy passed with `-D warnings` in those runs.
+* **Merlin.** With `strobe-rs` in place of the local STROBE implementation,
+  all deterministic vectors matched byte for byte and the randomized
+  Spacesuit proof verified. Both runs used the same upper protocol code.
 * **The protocols.** Each upper crate has the tests of its original and
   more. `bulletproofs` compares its verifiers of range proofs, linear
   proofs and constraint system proofs with verifiers that the tests write
@@ -498,9 +506,9 @@ for a parent repository that contains this workspace under `flame448/`.
   implementation of Bulletproofs, MuSig or Cloak over decaf448 exists to
   compare with. The frozen proofs and signatures were produced by these
   crates: they detect a change, not a mistake that prover and verifier
-  share. For `starsig` and `musig` a Python implementation written from the
-  specifications reproduced the frozen vectors during development; it is
-  not part of the sources.
+  share. The earlier Python cross-check of `starsig` and `musig` covered
+  the STROBE-128 vectors. The Merlin tests compare STROBE-256 with
+  `strobe-rs` and pin a challenge to an independent known answer.
 * **Timings** exist for the serial backend on one Apple M-series machine
   (the table in the README of `decaf448`, one benchmark in that of
   `bulletproofs`). Nothing else has been measured.
@@ -618,8 +626,8 @@ cell (sections 6 and 7) are not in its list.
   workspace;
 * line 36, the feature `nightly = ["curve25519-dalek/alloc",
   "bulletproofs/nightly"]`: goes, since neither dependency has it;
-* the other dependencies stay, `merlin` with `dynamic-labels` among them:
-  both workspaces patch it to the same fork.
+* point `merlin` at `flame448/merlin` and enable `dynamic-labels` so
+  `flamevm` uses the same STROBE-256 transcripts as the protocol crates.
 
 The root workspace cannot hold both stacks. Its members `musig` and
 `spacesuit` have the names and the version of the crates here, and Cargo

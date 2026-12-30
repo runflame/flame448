@@ -10,7 +10,7 @@ description = "A pure-Rust implementation of the Cloak confidential assets proto
 
 [dependencies]
 thiserror = "1"
-merlin = "3"
+merlin = { version = "3", path = "../merlin" }
 rand = "0.8"
 subtle = "2"
 decaf448 = { path = "../decaf448", features = ["serde", "rand_core"] }

@@ -85,8 +85,9 @@ It does not decode `R`. That happens during verification, which fails if `R` is 
 
 ### Transcript
 
-A transcript is an instance of the [Merlin](https://merlin.cool) construction,
-which is built on [STROBE](https://strobe.sourceforge.io/) and [Keccak-f](https://keccak.team/keccak.html) at the 128-bit security level.
+The [workspace fork of Merlin](../../merlin/README.md) initializes
+[STROBE-256/1600](https://strobe.sourceforge.io/specs/) with cSHAKE256,
+the customization string `STROBEv1.0.2` and the protocol label `Merlin v1.0`.
 
 The protocol uses a transcript for the Fiat-Shamir transform: everything that the challenge must depend on is appended to it, and the challenge is read from it.
 
@@ -224,8 +225,7 @@ The factors drawn for the discarded statements are not used again.
 ### Security level
 
 The decaf448 group offers about 224 bits of security against the computation of discrete logarithms.
-The Merlin transcript is built on STROBE-128, whose security level is 128 bits,
-so the Fiat-Shamir transform limits the protocol as a whole to roughly the 128-bit level.
+Merlin uses STROBE-256/1600 for Fiat-Shamir challenges.
 
 ### Test vectors
 
@@ -240,8 +240,8 @@ A verifier must accept each of them.
     T := Transcript("example transcript")
 
     X = 6666666666666666666666666666666666666666666666666666666633333333333333333333333333333333333333333333333333333333
-    R = 6c4a7d843af2614b49df63b6423a2a8f936ad776b014b5b4073943c344654d4b6e69ae2fbef27ed7eef2914c697b1e387e43b2cdf17acf49
-    s = daafbe283e0a03c8b23bb6487da05f0509c9c35700a87c7281570c960e759248c4dfd792475bec8cecd0f1f0398d5f017239236dc3518a07
+    R = 44e3e98c1a01d2c74c35ba8722410c68c7fdf21b80e21a4a8622a8e84d8f7d7e5f880786f6be07185b11b5ca6a8686fee999a614309b3297
+    s = 2714e2edf23628067da8146468920ed125f07ecc80fc70c179762495270cf80228cf7242ea025be9d20ea759d3102273146bcc41adea1616
     ```
 2. The signing key is the 112-byte string of bytes `0x42`, reduced modulo `ℓ` as a little-endian integer.
    The message is a [byte string](#signing-a-byte-string):
@@ -250,8 +250,8 @@ A verifier must accept each of them.
     T.append("note", "decaf448 starsig test vector")
 
     X = 2463a79b320fbdb793438d838936fc65c922e4e132f26a93ffe5972c1f281ca15f6ce618bd975a0d539d0c0cd2a3d228eec6cdb7ffcdb29e
-    R = 2455ab30188a2562bb801b2713fe4f74487a63f913da5d897bbec6fe007afb86efbc04c89bd616c31e501bc8386daaa6646ef57d2f7f1d19
-    s = 40f028710b383bbedb20f6b348ecdd663c0c67a17986349e44138b83d55836285408e311688cb3406c67b09e2618de605e81f927b8f68635
+    R = e6a510fc60719795b88a959b59d1481ead247b14bd4560e4c1e1d432b8de7645776d395b0e8b5011125aa9c117e757fb425dd3336b131463
+    s = 671a97f0511679eea61035c69eff103544ea73838fb02c97414070d47c8484ce33260acd41f7283f09d18853be098cbef1a7593922d55e3c
     ```
 3. The signing key is `ℓ - 1`, and the message is the empty byte string:
     ```
@@ -259,6 +259,6 @@ A verifier must accept each of them.
     T.append("empty", "")
 
     X = 00000000000000000000000000000000000000000000000000000000fdffffffffffffffffffffffffffffffffffffffffffffffffffffff
-    R = 229b358415b7cb4f8ef1287c0f6bf7693a688762fe7456b3fed4f4b7d83cf8a4b1fe03645657a291d17c8f2868f305359fdb2e8767ec5a73
-    s = 6bcd165fce6e6400e6c7930432e003749bdec5b51e0b215f71ffd305062eb82e72c3e54861fd79fd2b5f6c235be09203e6311760ffff152c
+    R = 140a1e33e4e079e2a84daf7d7f5e2991d2598cfb0c8cb18d3c2e7451a364bb417563cab3526f89014b99973ddff86467addbae196d609108
+    s = 2748ed949edb7a109c4ff5d6b88aaf63ea85974a21fddb00841bb1c24bca1839a8ed386f6758a2f6d920f0d758bb612d30727137445f4402
     ```

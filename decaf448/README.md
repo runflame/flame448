@@ -477,9 +477,8 @@ lane shuffles and squaring in a NEON backend.
 The group has a prime order of 446 bits, which gives about 224 bits of
 security against attacks on the discrete logarithm. That figure is for the
 group alone. The protocols built on this crate in the `flame448` workspace
-take their challenges from Merlin transcripts, and Merlin is built on
-STROBE-128, so the Fiat-Shamir transform caps that stack at roughly the
-128-bit level. Nothing in this crate depends on Merlin.
+take their challenges from the local [Merlin fork](../merlin/README.md)
+using STROBE-256/1600. The group crate is independent of Merlin.
 
 ## Security notes
 

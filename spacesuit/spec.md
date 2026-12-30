@@ -117,8 +117,7 @@ and reduced mod `l`. The gadgets of this protocol use three labels:
     "k-value shuffle challenge"     [K-value shuffle]
     "shuffle challenge"             [K-scalar shuffle]
 
-Merlin is built on STROBE-128. Challenges therefore give the protocol about 128 bits of security,
-although the group alone would give about 224.
+The [workspace fork of Merlin](../merlin/README.md) uses STROBE-256/1600 with cSHAKE256.
 
 ### Gadget
 

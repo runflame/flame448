@@ -359,8 +359,8 @@ fn fixed_proof() -> Made {
 //         -- --ignored --nocapture print_the_transcript_after_a_fixed_proof
 #[test]
 fn the_transcript_after_a_fixed_proof() {
-    const PROOF_SHAKE: &str = "7b05ba2a1558f78286d211336de8391a0dfc92b30d80e6f59071037807fc60ce";
-    const NEXT: &str = "0907ad832671ea54bd89f5f8c433400eed2c9a5d6392500b57def9495bfaab93";
+    const PROOF_SHAKE: &str = "29678ce4dad4a12decfc74e80bb4c735cd7a2afd2db18dfb4e4ff829309687ed";
+    const NEXT: &str = "085141ba962a3b460ff8faedf105ee15484e6404a4933f972c5c9f7fcecd2f50";
 
     let made = fixed_proof();
     assert_eq!(hex::encode(digest_of(&made)), PROOF_SHAKE);
