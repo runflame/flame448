@@ -13,7 +13,7 @@ use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
 use rand::seq::SliceRandom;
-use rand::Rng;
+use rand::RngExt;
 
 // The shuffle gadget of tests/r1cs.rs, which docs/r1cs-docs-example.md
 // explains.  A benchmark and a test are built by different harnesses and
@@ -91,7 +91,7 @@ impl ShuffleProof {
 
         // The benchmark makes up the blinding factors.  An application
         // would prove a shuffle of commitments that exist already.
-        let mut blinding_rng = rand::thread_rng();
+        let mut blinding_rng = rand::rng();
 
         let (input_commitments, input_vars): (Vec<_>, Vec<_>) = input
             .iter()
@@ -158,8 +158,8 @@ fn shuffle_sizes() -> impl Iterator<Item = usize> {
 /// `k` random values that fit in 64 bits, and the same values in a random
 /// order.
 fn random_shuffle(k: usize) -> (Vec<Scalar>, Vec<Scalar>) {
-    let mut rng = rand::thread_rng();
-    let input: Vec<Scalar> = (0..k).map(|_| Scalar::from(rng.gen::<u64>())).collect();
+    let mut rng = rand::rng();
+    let input: Vec<Scalar> = (0..k).map(|_| Scalar::from(rng.random::<u64>())).collect();
     let mut output = input.clone();
     output.shuffle(&mut rng);
     (input, output)

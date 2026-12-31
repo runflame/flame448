@@ -29,7 +29,7 @@ struct Statement {
 
 impl Statement {
     fn random(n: usize) -> Statement {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         // Only the G generators of the first party are needed: the public
         // `share(0).G(n)` gives them without the H ones.
@@ -67,7 +67,7 @@ impl Statement {
     fn prove(&self, transcript: &mut Transcript) -> LinearProof {
         LinearProof::create(
             transcript,
-            &mut rand::thread_rng(),
+            &mut rand::rng(),
             &self.C,
             self.r,
             self.a.clone(),

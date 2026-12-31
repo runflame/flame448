@@ -48,7 +48,7 @@ pub(crate) mod test_support {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::RngCore;
+    use rand::Rng;
 
     use crate::constants;
     use crate::decaf::DecafPoint;

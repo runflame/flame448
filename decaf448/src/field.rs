@@ -220,7 +220,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{Rng, RngCore, SeedableRng};
+    use rand::{Rng, RngExt, SeedableRng};
 
     /// A field element with nothing special about it.
     const A_BYTES: [u8; 56] = [
@@ -676,7 +676,7 @@ mod test {
                 .map(|_| {
                     let x = random(&mut rng);
                     // A tight representation with large limbs.
-                    shifted_by_p(&x, rng.gen_range(0..2))
+                    shifted_by_p(&x, rng.random_range(0..2))
                 })
                 .collect();
             let mut unreduced = terms[0];

@@ -574,7 +574,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{Rng, RngCore, SeedableRng};
+    use rand::{Rng, RngExt, SeedableRng};
 
     /// The bound on the limbs of a tight value.
     const TIGHT_BOUND: u64 = 1u64 << 57;
@@ -710,10 +710,10 @@ mod test {
 
     /// Random limbs below `bound`, with some limbs pushed to the ends of the range.
     fn random_limbs(rng: &mut StdRng, bound: u64) -> FieldElement56 {
-        FieldElement56(array::from_fn(|_| match rng.gen_range(0..8) {
+        FieldElement56(array::from_fn(|_| match rng.random_range(0..8) {
             0 => bound - 1,
             1 => 0,
-            _ => rng.gen_range(0..bound),
+            _ => rng.random_range(0..bound),
         }))
     }
 

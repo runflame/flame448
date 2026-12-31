@@ -52,7 +52,7 @@ use decaf448::scalar::Scalar;
 use decaf448::traits::IsIdentity;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{CryptoRng, RngCore, SeedableRng};
+use rand_core::{CryptoRng, Rng, SeedableRng};
 
 use soundness_support::*;
 
@@ -66,33 +66,27 @@ const N: usize = 8;
 /// `Scalar::random` draws that scalar from it.
 struct Fixed(Scalar);
 
-impl RngCore for Fixed {
-    fn next_u32(&mut self) -> u32 {
-        let mut bytes = [0u8; 4];
-        self.fill_bytes(&mut bytes);
-        u32::from_le_bytes(bytes)
+impl rand_core::TryRng for Fixed {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn next_u64(&mut self) -> u64 {
-        let mut bytes = [0u8; 8];
-        self.fill_bytes(&mut bytes);
-        u64::from_le_bytes(bytes)
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         dest.fill(0);
         let len = dest.len().min(ELEMENT);
         dest[..len].copy_from_slice(&self.0.as_bytes()[..len]);
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
         Ok(())
     }
 }
 
 // Only so that the verifier takes it.
-impl CryptoRng for Fixed {}
+impl rand_core::TryCryptoRng for Fixed {}
 
 /// Takes `k` away from the `t_x_blinding` of a share and adds `c * k` to
 /// its `e_blinding`.
@@ -172,7 +166,7 @@ fn make(seed: u64, k: Scalar, c: Scalar) -> Made {
 }
 
 /// The verdict of the verifier when its source of randomness is `source`.
-fn verify<R: RngCore + CryptoRng>(made: &Made, source: &mut R) -> Result<(), ProofError> {
+fn verify<R: CryptoRng>(made: &Made, source: &mut R) -> Result<(), ProofError> {
     let pc_gens = PedersenGens::default();
     let bp_gens = BulletproofGens::new(N, 1);
     let mut transcript = Transcript::new(LABEL);
@@ -398,29 +392,27 @@ struct Counting {
     bytes: usize,
 }
 
-impl RngCore for Counting {
-    fn next_u32(&mut self) -> u32 {
+impl rand_core::TryRng for Counting {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
         self.bytes += 4;
-        self.inner.next_u32()
+        Ok(self.inner.next_u32())
     }
 
-    fn next_u64(&mut self) -> u64 {
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
         self.bytes += 8;
-        self.inner.next_u64()
+        Ok(self.inner.next_u64())
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         self.bytes += dest.len();
-        self.inner.fill_bytes(dest)
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
+        self.inner.fill_bytes(dest);
         Ok(())
     }
 }
 
-impl CryptoRng for Counting {}
+impl rand_core::TryCryptoRng for Counting {}
 
 // The transcript is not all that the factor depends on: the verifier
 // does read its source, so that with a good source the factor is random

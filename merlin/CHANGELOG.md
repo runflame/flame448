@@ -5,6 +5,12 @@
 * Switch to STROBE-256/1600 with cSHAKE256. The Rust API and message
   framing are unchanged. Challenges and transcript RNG output differ
   from those of upstream Merlin 3.0.0.
+* Update `rand_core` to `0.10`. `TranscriptRng` implements `TryRng` and
+  `TryCryptoRng` with an infallible error, which provide `Rng` and
+  `CryptoRng`. Its output for a given transcript and generator is unchanged
+  by this update.
+* Remove the `dynamic-labels` feature of `runflame/merlin`. Labels are
+  `&'static [u8]` again.
 
 ## 3.0.0
 

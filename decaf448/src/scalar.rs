@@ -89,7 +89,7 @@ use core::ops::{Sub, SubAssign};
 use alloc::vec::Vec;
 
 #[cfg(any(test, feature = "rand_core"))]
-use rand_core::CryptoRngCore;
+use rand_core::CryptoRng;
 
 #[cfg(feature = "digest")]
 use digest::{ExtendableOutput, Update};
@@ -204,21 +204,20 @@ impl Scalar {
     /// Draws a scalar within negligible statistical distance of uniform.
     ///
     /// The generator must be cryptographically secure, which is what the
-    /// `CryptoRngCore` bound (`CryptoRng` + `RngCore`) asks for.  It
+    /// `CryptoRng` bound asks for.  It
     /// supplies 112 bytes, which are reduced modulo ℓ.
     ///
     /// # Example
     ///
     /// ```
     /// use decaf448::Scalar;
-    /// use rand_core::OsRng;
     ///
-    /// let mut csprng = OsRng;
+    /// let mut csprng = rand::rng();
     /// let a: Scalar = Scalar::random(&mut csprng);
     /// # let _ = a;
     /// ```
     #[cfg(any(test, feature = "rand_core"))]
-    pub fn random<R: CryptoRngCore + ?Sized>(rng: &mut R) -> Self {
+    pub fn random<R: CryptoRng + ?Sized>(rng: &mut R) -> Self {
         let mut scalar_bytes = [0u8; 112];
         rng.fill_bytes(&mut scalar_bytes);
         Scalar::from_bytes_mod_order_wide(&scalar_bytes)
@@ -971,7 +970,7 @@ pub(crate) mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{RngCore, SeedableRng};
+    use rand::{Rng, SeedableRng};
 
     /// The encoding of the group order, the smallest integer that is not a scalar.
     fn order_bytes() -> [u8; 56] {
@@ -1728,7 +1727,7 @@ pub(crate) mod test {
         assert_eq!(a, Scalar::from_bytes_mod_order_wide(&wide));
 
         // Unsized generators are accepted.
-        let unsized_rng: &mut dyn CryptoRngCore = &mut rng;
+        let unsized_rng: &mut dyn CryptoRng = &mut rng;
         assert_eq!(Scalar::random(unsized_rng), b);
     }
 

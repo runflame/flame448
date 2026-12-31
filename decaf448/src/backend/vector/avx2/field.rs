@@ -997,7 +997,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{Rng, RngCore, SeedableRng};
+    use rand::{Rng, RngExt, SeedableRng};
 
     use crate::backend::serial::u64::constants::TWISTED_BASEPOINT_POINT;
     use crate::backend::vector::avx2::constants::{
@@ -1240,10 +1240,10 @@ mod test {
 
     /// Random limbs up to `max`, with some pushed to the ends of the range.
     fn random_limbs(rng: &mut StdRng, max: u32) -> [u32; 16] {
-        array::from_fn(|_| match rng.gen_range(0..8) {
+        array::from_fn(|_| match rng.random_range(0..8) {
             0 => max,
             1 => 0,
-            _ => rng.gen_range(0..=max),
+            _ => rng.random_range(0..=max),
         })
     }
 
@@ -1370,9 +1370,9 @@ mod test {
         operands.push([FieldElement56([(1 << 60) - 1; 8]); 4]);
         for _ in 0..500 {
             operands.push(array::from_fn(|_| {
-                FieldElement56(array::from_fn(|_| match rng.gen_range(0..4) {
+                FieldElement56(array::from_fn(|_| match rng.random_range(0..4) {
                     0 => (1 << 60) - 1,
-                    _ => rng.gen_range(0..1u64 << 60),
+                    _ => rng.random_range(0..1u64 << 60),
                 }))
             }));
         }
@@ -1758,10 +1758,10 @@ mod test {
         ];
         out.extend((0..random).map(|_| {
             (
-                rng.gen_range(0..=top),
-                rng.gen_range(0..=top),
-                rng.gen_range(0..=top),
-                rng.gen_range(0..=top),
+                rng.random_range(0..=top),
+                rng.random_range(0..=top),
+                rng.random_range(0..=top),
+                rng.random_range(0..=top),
             )
         }));
         out
@@ -2237,10 +2237,10 @@ mod test {
         }
         for _ in 0..3000 {
             operands.push(array::from_fn(|_| {
-                array::from_fn(|_| match rng.gen_range(0..4) {
+                array::from_fn(|_| match rng.random_range(0..4) {
                     0 => max,
-                    1 => rng.gen_range(0..1 << 28),
-                    _ => rng.gen_range(0..=max),
+                    1 => rng.random_range(0..1 << 28),
+                    _ => rng.random_range(0..=max),
                 })
             }));
         }
@@ -2389,7 +2389,7 @@ mod test {
                 let negated = match round {
                     0 => true,
                     1 => units.is_multiple_of(3),
-                    _ => rng.gen(),
+                    _ => rng.random(),
                 };
                 let cost = if negated { 2 } else { 1 };
                 if units + cost > 15 {

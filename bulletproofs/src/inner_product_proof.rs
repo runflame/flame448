@@ -458,7 +458,7 @@ mod tests {
     use crate::util;
     use decaf448::constants::BASEPOINT_ORDER;
     use rand_chacha::ChaCha20Rng;
-    use rand_core::{CryptoRng, RngCore, SeedableRng};
+    use rand_core::{CryptoRng, SeedableRng};
     use sha3::Shake256;
 
     /// A statement, as a parent protocol would hand it to the verifier,
@@ -477,7 +477,7 @@ mod tests {
     impl Instance {
         /// Commits to random vectors `a` and `b` of the length of the
         /// factors and proves their inner product.
-        fn new<R: RngCore + CryptoRng>(
+        fn new<R: CryptoRng>(
             G_factors: Vec<Scalar>,
             H_factors: Vec<Scalar>,
             rng: &mut R,
@@ -535,7 +535,7 @@ mod tests {
 
         /// The instance the tests of the original crate use: no factors
         /// on `G`, and the powers of a random challenge on `H`.
-        fn with_powers_on_H<R: RngCore + CryptoRng>(n: usize, rng: &mut R) -> Instance {
+        fn with_powers_on_H<R: CryptoRng>(n: usize, rng: &mut R) -> Instance {
             let G_factors: Vec<Scalar> = iter::repeat_n(Scalar::ONE, n).collect();
 
             // y_inv is (the inverse of) a random challenge
@@ -575,7 +575,7 @@ mod tests {
     }
 
     fn test_helper_create(n: usize) {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let instance = Instance::with_powers_on_H(n, &mut rng);
         let proof = &instance.proof;
 

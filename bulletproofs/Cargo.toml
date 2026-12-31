@@ -15,8 +15,8 @@ decaf448 = { path = "../decaf448", default-features = false, features = ["serde"
 subtle = { version = "2", default-features = false }
 sha3 = { version = "0.10", default-features = false }
 digest = { version = "0.10", default-features = false }
-rand_core = { version = "0.6", default-features = false, features = ["alloc"] }
-rand = { version = "0.8", default-features = false, features = ["std_rng"], optional = true }
+rand_core = { version = "0.10", default-features = false }
+rand = { version = "0.10", default-features = false, features = ["thread_rng"], optional = true }
 
 byteorder = { version = "1", default-features = false }
 serde = { version = "1", default-features = false, features = ["alloc"] }
@@ -29,7 +29,7 @@ zeroize = { version = "1", default-features = false }
 hex = "0.4"
 criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
 bincode = "1"
-rand_chacha = "0.3"
+rand_chacha = "0.10"
 
 [features]
 default = ["std"]

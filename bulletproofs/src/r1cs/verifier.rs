@@ -483,12 +483,11 @@ impl<T: BorrowMut<Transcript>> Verifier<T> {
         // one with a random factor r.  The generator behind r is keyed
         // with the transcript and with fresh randomness; there are no
         // secrets to add.
-        use rand::thread_rng;
         let mut rng = self
             .transcript
             .borrow_mut()
             .build_rng()
-            .finalize(&mut thread_rng());
+            .finalize(&mut rand::rng());
         let r = Scalar::random(&mut rng);
 
         let xx = x * x;

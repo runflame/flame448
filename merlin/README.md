@@ -44,7 +44,8 @@ systems can be found on the [Merlin website][merlin_cool].
 ## Features
 
 The default `std` feature can be disabled for `no_std` builds.
-The `dynamic-labels` feature accepts borrowed labels with any lifetime.
+Labels are `&'static [u8]`, as in upstream Merlin. Append a label chosen at
+run time as a message under a fixed label.
 The `nightly` feature is retained for compatibility. Rustdoc can now include
 this README on stable Rust.
 

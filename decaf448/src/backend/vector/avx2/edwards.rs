@@ -399,7 +399,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{Rng, SeedableRng};
+    use rand::{RngExt, SeedableRng};
     use subtle::ConditionallyNegatable;
 
     use crate::backend::serial::scalar_mul::test_support::{random_point, two_torsion};
@@ -688,8 +688,8 @@ mod test {
         let mut R = ExtendedPoint::from(TWISTED_BASEPOINT_POINT);
         let mut expected = TWISTED_BASEPOINT_POINT;
         for step in 0..600 {
-            let i = rng.gen_range(0..points.len());
-            match rng.gen_range(0..4) {
+            let i = rng.random_range(0..points.len());
+            match rng.random_range(0..4) {
                 0 | 1 => {
                     R = R.double();
                     expected = expected.double();

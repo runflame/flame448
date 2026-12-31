@@ -8,7 +8,7 @@
 //! held as either of their two internal points.
 
 use rand::rngs::StdRng;
-use rand::{RngCore, SeedableRng};
+use rand::{Rng, SeedableRng};
 
 use decaf448::constants::{BASEPOINT_ORDER, DECAF_BASEPOINT_COMPRESSED, DECAF_BASEPOINT_POINT};
 use decaf448::traits::{Identity, IsIdentity};

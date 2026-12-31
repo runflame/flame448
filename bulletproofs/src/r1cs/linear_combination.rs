@@ -209,8 +209,6 @@ impl<S: Into<Scalar>> Mul<S> for LinearCombination {
 mod tests {
     use super::*;
 
-    use rand::thread_rng;
-
     const L: Variable = Variable::MultiplierLeft(0);
     const R: Variable = Variable::MultiplierRight(1);
     const O: Variable = Variable::MultiplierOutput(2);
@@ -257,7 +255,7 @@ mod tests {
 
     #[test]
     fn a_scalar_is_a_constant_term() {
-        let x = Scalar::random(&mut thread_rng());
+        let x = Scalar::random(&mut rand::rng());
         assert_eq!(LinearCombination::from(x).terms, [(ONE, x)]);
         // Anything that converts to a scalar is taken.
         assert_eq!(LinearCombination::from(7u8).terms, [(ONE, s(7))]);
@@ -362,7 +360,7 @@ mod tests {
 
     #[test]
     fn operators_agree_with_scalar_arithmetic() {
-        let mut rng = thread_rng();
+        let mut rng = rand::rng();
         let (a, b, c) = (
             Scalar::random(&mut rng),
             Scalar::random(&mut rng),

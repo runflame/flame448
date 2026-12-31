@@ -65,10 +65,7 @@ impl Transcript {
     /// **not by the proof implementation**.  See the [Passing
     /// Transcripts](https://merlin.cool/use/passing.html) section of
     /// the Merlin website for more details on why.
-    pub fn new(
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
-    ) -> Transcript {
+    pub fn new(label: &'static [u8]) -> Transcript {
         use crate::constants::MERLIN_PROTOCOL_LABEL;
 
         #[cfg(feature = "debug-transcript")]
@@ -95,12 +92,7 @@ impl Transcript {
     /// also appended to the transcript.  See the [Transcript
     /// Protocols](https://merlin.cool/use/protocol.html) section of
     /// the Merlin website for details on labels.
-    pub fn append_message(
-        &mut self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
-        message: &[u8],
-    ) {
+    pub fn append_message(&mut self, label: &'static [u8], message: &[u8]) {
         let data_len = encode_usize_as_u32(message.len());
         self.strobe.meta_ad(label, false);
         self.strobe.meta_ad(&data_len, true);
@@ -144,12 +136,7 @@ impl Transcript {
     /// This is intended to avoid any possible confusion between the
     /// transcript-level messages and protocol-level commitments.
     #[deprecated(since = "1.1.0", note = "renamed to append_message for clarity.")]
-    pub fn commit_bytes(
-        &mut self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
-        message: &[u8],
-    ) {
+    pub fn commit_bytes(&mut self, label: &'static [u8], message: &[u8]) {
         self.append_message(label, message);
     }
 
@@ -164,12 +151,7 @@ impl Transcript {
     ///
     /// Calls `append_message` with the 8-byte little-endian encoding
     /// of `x`.
-    pub fn append_u64(
-        &mut self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
-        x: u64,
-    ) {
+    pub fn append_u64(&mut self, label: &'static [u8], x: u64) {
         self.append_message(label, &encode_u64(x));
     }
 
@@ -179,12 +161,7 @@ impl Transcript {
     /// This is intended to avoid any possible confusion between the
     /// transcript-level messages and protocol-level commitments.
     #[deprecated(since = "1.1.0", note = "renamed to append_u64 for clarity.")]
-    pub fn commit_u64(
-        &mut self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
-        x: u64,
-    ) {
+    pub fn commit_u64(&mut self, label: &'static [u8], x: u64) {
         self.append_u64(label, x);
     }
 
@@ -194,12 +171,7 @@ impl Transcript {
     /// also appended to the transcript.  See the [Transcript
     /// Protocols](https://merlin.cool/use/protocol.html) section of
     /// the Merlin website for details on labels.
-    pub fn challenge_bytes(
-        &mut self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
-        dest: &mut [u8],
-    ) {
+    pub fn challenge_bytes(&mut self, label: &'static [u8], dest: &mut [u8]) {
         let data_len = encode_usize_as_u32(dest.len());
         self.strobe.meta_ad(label, false);
         self.strobe.meta_ad(&data_len, true);
@@ -253,14 +225,14 @@ impl Transcript {
 /// uses [`rekey_with_witness_bytes()`][rekey_with_witness_bytes] to rekey the
 /// transcript with the prover's secrets, before finally calling
 /// [`finalize()`][finalize].  This rekeys the transcript with the
-/// output of an external [`rand_core::RngCore`] instance and returns
+/// output of an external [`rand_core::CryptoRng`] instance and returns
 /// a finalized [`TranscriptRng`].
 ///
 /// These methods are intended to be chained, passing from a borrowed
 /// [`Transcript`] to an owned [`TranscriptRng`] as follows:
 /// ```
 /// # extern crate merlin;
-/// # extern crate rand_core;
+/// # extern crate rand;
 /// # use merlin::Transcript;
 /// # fn main() {
 /// # let mut transcript = Transcript::new(b"TranscriptRng doctest");
@@ -273,7 +245,7 @@ impl Transcript {
 ///     .build_rng()
 ///     .rekey_with_witness_bytes(b"witness1", witness_data)
 ///     .rekey_with_witness_bytes(b"witness2", more_witness_data)
-///     .finalize(&mut rand_core::OsRng);
+///     .finalize(&mut rand::rng());
 /// # }
 /// ```
 /// In this example, the final `rng` is a PRF of `public_data`
@@ -315,8 +287,7 @@ impl TranscriptRngBuilder {
     /// The `label` parameter is metadata about `witness`.
     pub fn rekey_with_witness_bytes(
         mut self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
+        label: &'static [u8],
         witness: &[u8],
     ) -> TranscriptRngBuilder {
         let witness_len = encode_usize_as_u32(witness.len());
@@ -338,8 +309,7 @@ impl TranscriptRngBuilder {
     )]
     pub fn commit_witness_bytes(
         self,
-        #[cfg(not(feature = "dynamic-labels"))] label: &'static [u8],
-        #[cfg(feature = "dynamic-labels")] label: &[u8],
+        label: &'static [u8],
         witness: &[u8],
     ) -> TranscriptRngBuilder {
         self.rekey_with_witness_bytes(label, witness)
@@ -351,7 +321,7 @@ impl TranscriptRngBuilder {
     /// transcript data.
     pub fn finalize<R>(mut self, rng: &mut R) -> TranscriptRng
     where
-        R: rand_core::RngCore + rand_core::CryptoRng,
+        R: rand_core::CryptoRng,
     {
         let random_bytes = {
             let mut bytes = [0u8; 32];
@@ -381,28 +351,27 @@ pub struct TranscriptRng {
     strobe: Strobe256,
 }
 
-impl rand_core::RngCore for TranscriptRng {
-    fn next_u32(&mut self) -> u32 {
-        rand_core::impls::next_u32_via_fill(self)
+// `rand_core` implements `Rng` and `CryptoRng` for every infallible generator.
+impl rand_core::TryRng for TranscriptRng {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn next_u64(&mut self) -> u64 {
-        rand_core::impls::next_u64_via_fill(self)
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         let dest_len = encode_usize_as_u32(dest.len());
         self.strobe.meta_ad(&dest_len, false);
         self.strobe.prf(dest, false);
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
         Ok(())
     }
 }
 
-impl rand_core::CryptoRng for TranscriptRng {}
+impl rand_core::TryCryptoRng for TranscriptRng {}
 
 #[cfg(test)]
 mod tests {
@@ -517,7 +486,7 @@ mod tests {
     #[test]
     fn transcript_rng_is_bound_to_transcript_and_witnesses() {
         use rand_chacha::ChaChaRng;
-        use rand_core::{RngCore, SeedableRng};
+        use rand_core::{Rng, SeedableRng};
 
         // Check that the TranscriptRng is bound to the transcript and
         // the witnesses.  This is done by producing a sequence of

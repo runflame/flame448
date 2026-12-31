@@ -100,18 +100,6 @@ macro_rules! shared_tests {
             );
         }
 
-        #[cfg(feature = "rand_core")]
-        #[test]
-        fn accepts_a_dynamically_dispatched_rng() {
-            use rand::{rngs::StdRng, SeedableRng};
-            let mut rng = StdRng::seed_from_u64(448);
-            let rng: &mut dyn rand_core::CryptoRngCore = &mut rng;
-            let s = Scalar::random(rng);
-            let p = Point::random(rng);
-            assert_eq!(Point::mul_base(&s), BASE * s);
-            assert_eq!(p.compress().decompress(), Some(p));
-        }
-
         #[cfg(feature = "serde")]
         #[test]
         fn serde_validates_points_and_scalars() {
@@ -156,4 +144,18 @@ mod decaf {
     use sha3::Shake256 as Hash;
     const WIDTH: usize = 56;
     shared_tests!();
+
+    // Not shared: the original draws from the generators of rand_core 0.6,
+    // this port from those of 0.10.
+    #[cfg(feature = "rand_core")]
+    #[test]
+    fn accepts_a_dynamically_dispatched_rng() {
+        use rand::{rngs::StdRng, SeedableRng};
+        let mut rng = StdRng::seed_from_u64(448);
+        let rng: &mut dyn rand_core::CryptoRng = &mut rng;
+        let s = Scalar::random(rng);
+        let p = Point::random(rng);
+        assert_eq!(Point::mul_base(&s), BASE * s);
+        assert_eq!(p.compress().decompress(), Some(p));
+    }
 }

@@ -58,15 +58,14 @@ mod tests {
 
     #[test]
     fn range_proof_gadget() {
-        use rand::thread_rng;
-        use rand::Rng;
+        use rand::RngExt;
 
-        let mut rng = thread_rng();
+        let mut rng = rand::rng();
         let m = 3; // number of random values to test per `n`
 
         for n in [2usize, 10, 32, 63] {
             let (min, max) = (0u64, ((1u128 << n) - 1) as u64);
-            let values: Vec<u64> = (0..m).map(|_| rng.gen_range(min..max)).collect();
+            let values: Vec<u64> = (0..m).map(|_| rng.random_range(min..max)).collect();
             for v in values {
                 assert_eq!(range_proof_helper(v.into(), n), Ok(()));
             }
@@ -125,7 +124,7 @@ mod tests {
     #[test]
     fn range_proof_gadget_has_no_assignment_for_negative_values() {
         let pc_gens = PedersenGens::default();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         for q in [1u64, 2, 1 << 32, u64::MAX] {
             let negative = -SignedInteger::from(q);
@@ -185,7 +184,7 @@ mod tests {
     #[test]
     fn range_proof_gadget_size() {
         let pc_gens = PedersenGens::default();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         for n in [0usize, 1, 8, 63, 64] {
             let bit_width = BitRange::new(n).expect("a valid width");
@@ -265,7 +264,7 @@ mod tests {
         // Prover's scope
         let (proof, commitment) = {
             let mut prover_transcript = Transcript::new(b"RangeProofTest");
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             let mut prover = Prover::new(&pc_gens, &mut prover_transcript);
 

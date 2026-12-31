@@ -36,7 +36,7 @@ use decaf448::scalar::Scalar;
 use decaf448::traits::Identity;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{RngCore, SeedableRng};
+use rand_core::{Rng, SeedableRng};
 use sha3::Shake256;
 
 use soundness_support::*;

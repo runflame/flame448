@@ -8,7 +8,7 @@ use merlin::Transcript;
 use decaf448::scalar::Scalar;
 
 use rand::seq::SliceRandom;
-use rand::{thread_rng, CryptoRng, Rng};
+use rand::{CryptoRng, RngExt};
 
 use spacesuit::{cloak, CommittedValue, ProverCommittable, Value, VerifierCommittable};
 
@@ -23,7 +23,7 @@ fn prove<R>(
     rng: &mut R,
 ) -> Result<(R1CSProof, Vec<CommittedValue>, Vec<CommittedValue>), R1CSError>
 where
-    R: Rng + CryptoRng,
+    R: CryptoRng,
 {
     let mut prover_transcript = Transcript::new(b"TransactionTest");
     let mut prover = Prover::new(pc_gens, &mut prover_transcript);
@@ -67,11 +67,11 @@ fn create_spacesuit_proof_helper(n: usize, c: &mut Criterion) {
 
         // A transaction that only reorders its values: random quantities,
         // each of a random flavor of its own.
-        let mut rng = thread_rng();
+        let mut rng = rand::rng();
         let range = 0u64..u64::MAX / 2;
         let inputs: Vec<Value> = (0..n)
             .map(|_| Value {
-                q: rng.gen_range(range.clone()).into(),
+                q: rng.random_range(range.clone()).into(),
                 f: Scalar::random(&mut rng),
             })
             .collect();
@@ -112,11 +112,11 @@ fn verify_spacesuit_proof_helper(n: usize, c: &mut Criterion) {
         let pc_gens = PedersenGens::default();
 
         // The same kind of transaction as in the creation benchmark.
-        let mut rng = thread_rng();
+        let mut rng = rand::rng();
         let range = 0u64..u64::MAX / 2;
         let inputs: Vec<Value> = (0..n)
             .map(|_| Value {
-                q: rng.gen_range(range.clone()).into(),
+                q: rng.random_range(range.clone()).into(),
                 f: Scalar::random(&mut rng),
             })
             .collect();

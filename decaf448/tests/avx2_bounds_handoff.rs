@@ -35,7 +35,7 @@ use decaf448::traits::{Identity, IsIdentity};
 use decaf448::{DecafPoint, Scalar};
 
 use rand::rngs::StdRng;
-use rand::{Rng, RngCore, SeedableRng};
+use rand::{Rng, RngExt, SeedableRng};
 
 /// Fails in a build for AVX2 that is not running the vector backend, where
 /// everything below would pass without having tested it.
@@ -147,7 +147,7 @@ fn walk_scalar(rng: &mut StdRng, step: usize, special: &[Scalar]) -> Scalar {
     if step % 3 == 2 {
         random_scalar(rng)
     } else {
-        special[rng.gen_range(0..special.len())]
+        special[rng.random_range(0..special.len())]
     }
 }
 
@@ -172,8 +172,8 @@ fn a_walk_through_both_kinds_of_arithmetic() {
     let mut multiplications = 0;
 
     for step in 0..360 {
-        let Q = others[rng.gen_range(0..others.len())];
-        match rng.gen_range(0..7) {
+        let Q = others[rng.random_range(0..others.len())];
+        match rng.random_range(0..7) {
             0 | 1 => {
                 let k = walk_scalar(&mut rng, step, &special);
                 walker *= k;
@@ -259,7 +259,9 @@ fn sums_of_products_of_earlier_results() {
         let scalars: Vec<Scalar> = (0..size)
             .map(|i| walk_scalar(&mut rng, round + i, &special))
             .collect();
-        let chosen: Vec<usize> = (0..size).map(|_| rng.gen_range(0..points.len())).collect();
+        let chosen: Vec<usize> = (0..size)
+            .map(|_| rng.random_range(0..points.len()))
+            .collect();
         let operands: Vec<DecafPoint> = chosen.iter().map(|&i| points[i]).collect();
         let references: Vec<DecafPoint> = chosen.iter().map(|&i| shadows[i]).collect();
         let expected = reference_sum(&scalars, &references);

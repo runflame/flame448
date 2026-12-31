@@ -2,7 +2,7 @@ use decaf448::constants::DECAF_BASEPOINT_POINT;
 use decaf448::decaf::{CompressedDecaf, DecafPoint};
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::{RngCore, SeedableRng};
+use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 
 use starsig::{Signature, TranscriptProtocol, VerificationKey};

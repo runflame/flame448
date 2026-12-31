@@ -13,8 +13,8 @@ description = "A pure-Rust implementation of Schnorr signatures using decaf448"
 [dependencies]
 thiserror = "1"
 merlin = { version = "3", path = "../merlin" }
-rand_core = { version = "0.6", default-features = false }
-rand = "0.8"
+rand_core = { version = "0.10", default-features = false }
+rand = "0.10"
 decaf448 = { path = "../decaf448", features = ["serde", "rand_core"] }
 serde = { version = "1.0", features = ["derive"] }
 # Formats `Signature` for `Debug`. The requirement is that of the Ristretto
@@ -23,7 +23,7 @@ hex = "^0.3"
 
 [dev-dependencies]
 bincode = "1"
-rand_chacha = "0.3"
+rand_chacha = "0.10"
 
 [features]
 default = []

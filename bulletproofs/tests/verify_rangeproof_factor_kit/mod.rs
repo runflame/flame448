@@ -16,7 +16,7 @@ use decaf448::scalar::Scalar;
 use decaf448::traits::IsIdentity;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{CryptoRng, RngCore, SeedableRng};
+use rand_core::{Rng, SeedableRng};
 
 pub use super::soundness_support::*;
 
@@ -25,33 +25,27 @@ pub use super::soundness_support::*;
 #[derive(Clone)]
 pub struct Fixed(pub [u8; 32]);
 
-impl RngCore for Fixed {
-    fn next_u32(&mut self) -> u32 {
-        let mut bytes = [0u8; 4];
-        self.fill_bytes(&mut bytes);
-        u32::from_le_bytes(bytes)
+impl rand_core::TryRng for Fixed {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn next_u64(&mut self) -> u64 {
-        let mut bytes = [0u8; 8];
-        self.fill_bytes(&mut bytes);
-        u64::from_le_bytes(bytes)
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         for (i, byte) in dest.iter_mut().enumerate() {
             *byte = self.0[i % 32];
         }
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
         Ok(())
     }
 }
 
 // Only so that the verifier takes it.
-impl CryptoRng for Fixed {}
+impl rand_core::TryCryptoRng for Fixed {}
 
 /// The scalar that `Scalar::random` makes of the bytes of a source: the
 /// factor of a verifier that takes its factor from the source as it
@@ -77,32 +71,30 @@ impl Counting {
     }
 }
 
-impl RngCore for Counting {
-    fn next_u32(&mut self) -> u32 {
+impl rand_core::TryRng for Counting {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
         self.calls += 1;
         self.bytes += 4;
-        self.inner.next_u32()
+        Ok(self.inner.next_u32())
     }
 
-    fn next_u64(&mut self) -> u64 {
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
         self.calls += 1;
         self.bytes += 8;
-        self.inner.next_u64()
+        Ok(self.inner.next_u64())
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         self.calls += 1;
         self.bytes += dest.len();
-        self.inner.fill_bytes(dest)
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
+        self.inner.fill_bytes(dest);
         Ok(())
     }
 }
 
-impl CryptoRng for Counting {}
+impl rand_core::TryCryptoRng for Counting {}
 
 /// The ways in which the prover below departs from the protocol.
 #[derive(Clone, Copy)]

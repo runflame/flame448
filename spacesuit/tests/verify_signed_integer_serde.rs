@@ -22,7 +22,7 @@
 use std::cell::RefCell;
 
 use decaf448::scalar::Scalar;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 use serde::de::value::{Error as ValueError, I128Deserializer, SeqDeserializer};
 use serde::de::{Deserialize, Deserializer, Visitor};
@@ -502,8 +502,8 @@ fn exactly_the_range_is_read() {
     // Integers of every width.
     let mut rng = ChaCha20Rng::from_seed([71u8; 32]);
     for _ in 0..20_000 {
-        let x: i128 = rng.gen();
-        check(x >> rng.gen_range(0..128));
+        let x: i128 = rng.random();
+        check(x >> rng.random_range(0..128));
     }
 }
 
@@ -640,8 +640,8 @@ fn random_operations_stay_in_the_range() {
     let mut rng = ChaCha20Rng::from_seed([72u8; 32]);
     for _ in 0..5_000 {
         let mut draw = || -> i128 {
-            let magnitude = i128::from(rng.gen::<u64>() >> rng.gen_range(0..64));
-            if rng.gen() {
+            let magnitude = i128::from(rng.random::<u64>() >> rng.random_range(0..64));
+            if rng.random() {
                 -magnitude
             } else {
                 magnitude

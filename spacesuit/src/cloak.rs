@@ -146,7 +146,7 @@ mod tests {
 
         let pc_gens = PedersenGens::default();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"CloakTest"));
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let (_, in_vars) = inputs.commit(&mut prover, &mut rng);
         let (_, out_vars) = outputs.commit(&mut prover, &mut rng);
 
@@ -245,7 +245,7 @@ mod tests {
                    merge: [Value; 7],
                    split: [Value; 7]|
          -> Result<(), R1CSError> {
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
             let mut prover = Prover::new(&pc_gens, Transcript::new(b"CloakTest"));
             let (in_com, in_vars) = inputs.commit(&mut prover, &mut rng);
             let (out_com, out_vars) = outputs.commit(&mut prover, &mut rng);

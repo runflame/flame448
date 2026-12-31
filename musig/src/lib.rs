@@ -21,8 +21,8 @@
 //! use musig::{BatchVerifier, Multikey, Multisignature, Signature, Signer, VerificationKey};
 //!
 //! // Two parties, each with a key pair.
-//! let privkey1 = Scalar::random(&mut rand::thread_rng());
-//! let privkey2 = Scalar::random(&mut rand::thread_rng());
+//! let privkey1 = Scalar::random(&mut rand::rng());
+//! let privkey2 = Scalar::random(&mut rand::rng());
 //! let pubkey1 = VerificationKey::from_secret(&privkey1);
 //! let pubkey2 = VerificationKey::from_secret(&privkey2);
 //!
@@ -77,7 +77,7 @@
 //!     .is_ok());
 //!
 //! // Like any signature, it can be verified in a batch with others.
-//! let mut batch = BatchVerifier::new(rand::thread_rng());
+//! let mut batch = BatchVerifier::new(rand::rng());
 //! signature.verify_multi_batched(&mut Transcript::new(b"example protocol"), pairs, &mut batch);
 //! assert!(batch.verify().is_ok());
 //! ```

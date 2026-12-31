@@ -407,7 +407,7 @@ mod tests {
         // Prover's scope
         let (proof, A_com, B_com, C_com, D_com) = {
             let mut prover_transcript = Transcript::new(b"MixTest");
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             let mut prover = Prover::new(&pc_gens, &mut prover_transcript);
             let (A_com, A_var) = A.commit(&mut prover, &mut rng);
@@ -581,7 +581,7 @@ mod tests {
         // Prover's scope
         let (proof, input_com, mid_com, output_com) = {
             let mut prover_transcript = Transcript::new(b"KMixTest");
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             let mut prover = Prover::new(&pc_gens, &mut prover_transcript);
             let (input_com, input_vars) = inputs.commit(&mut prover, &mut rng);
@@ -611,7 +611,7 @@ mod tests {
     fn call_mix_gadget_checks_lengths() {
         let pc_gens = PedersenGens::default();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"KMixTest"));
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let (_, vars) = vec![peso(1), peso(2), peso(3), peso(4)].commit(&mut prover, &mut rng);
 
         let error = gadget_error("Lengths of inputs are incorrect for call_mix_gadget in k_mix");
@@ -908,7 +908,7 @@ mod tests {
     fn k_mix_of_one_value_reuses_its_wires() {
         let pc_gens = PedersenGens::default();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"KMixTest"));
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let (_, vars) = vec![yuan(7)].commit(&mut prover, &mut rng);
 
         let (mix_in, mix_out) = k_mix(&mut prover, vars.clone()).expect("a single value");
@@ -936,7 +936,7 @@ mod tests {
     #[test]
     fn k_mix_allocates_inputs_then_middle_values_then_outputs() {
         let pc_gens = PedersenGens::default();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         for k in 2..=6usize {
             let values: Vec<Value> = (0..k as u64)
@@ -979,7 +979,7 @@ mod tests {
     fn k_mix_assigns_grouped_inputs_and_merged_outputs() {
         let pc_gens = PedersenGens::default();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"KMixTest"));
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let values = vec![peso(3), yuan(6), peso(1), yuan(2), peso(5)];
         let (_, vars) = values.commit(&mut prover, &mut rng);
@@ -1008,7 +1008,7 @@ mod tests {
     fn k_mix_with_a_missing_assignment() {
         let pc_gens = PedersenGens::default();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"KMixTest"));
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let (_, mut vars) = vec![peso(3), yuan(6), peso(1)].commit(&mut prover, &mut rng);
         vars[1].assignment = None;
@@ -1046,7 +1046,7 @@ mod tests {
 
         let run = |inputs: Vec<Value>, outputs: Vec<Value>| -> Result<(), R1CSError> {
             let (proof, input_com, output_com) = {
-                let mut rng = rand::thread_rng();
+                let mut rng = rand::rng();
                 let mut prover = Prover::new(&pc_gens, Transcript::new(b"KMixTest"));
                 let (input_com, input_vars) = inputs.commit(&mut prover, &mut rng);
                 let (output_com, output_vars) = outputs.commit(&mut prover, &mut rng);

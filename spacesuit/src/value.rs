@@ -3,7 +3,7 @@ use core::borrow::BorrowMut;
 use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::{CryptoRng, Rng};
+use rand::CryptoRng;
 
 use crate::signed_integer::SignedInteger;
 
@@ -106,7 +106,7 @@ pub trait ProverCommittable {
     /// Commits the type to a constraint system.
     ///
     /// The blinding factors of the commitments are drawn from `rng`.
-    fn commit<T: BorrowMut<Transcript>, R: Rng + CryptoRng>(
+    fn commit<T: BorrowMut<Transcript>, R: CryptoRng>(
         &self,
         prover: &mut Prover<T>,
         rng: &mut R,
@@ -118,7 +118,7 @@ impl ProverCommittable for Value {
 
     /// Commits to the quantity and then to the flavor, each with a
     /// blinding factor of its own.
-    fn commit<T: BorrowMut<Transcript>, R: Rng + CryptoRng>(
+    fn commit<T: BorrowMut<Transcript>, R: CryptoRng>(
         &self,
         prover: &mut Prover<T>,
         rng: &mut R,
@@ -142,7 +142,7 @@ impl ProverCommittable for Vec<Value> {
     type Output = (Vec<CommittedValue>, Vec<AllocatedValue>);
 
     /// Commits to the values one after another, in the order of the list.
-    fn commit<T: BorrowMut<Transcript>, R: Rng + CryptoRng>(
+    fn commit<T: BorrowMut<Transcript>, R: CryptoRng>(
         &self,
         prover: &mut Prover<T>,
         rng: &mut R,

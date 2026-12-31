@@ -1,6 +1,6 @@
 //! The manifest of the crate against the manifest of the Ristretto original:
-//! the same dependencies with the same version requirements, decaf448 in the
-//! place of curve25519-dalek, and no `nightly` feature.
+//! the same dependencies with the same version requirements but for a newer
+//! rand, decaf448 in the place of curve25519-dalek, and no `nightly` feature.
 
 /// The entries of one table of the crate's manifest: its lines without the
 /// comments and the blank ones.
@@ -18,11 +18,11 @@ fn manifest_table(header: &str) -> Vec<&'static str> {
 #[test]
 fn manifest_keeps_the_dependencies_of_the_original() {
     // The `[dependencies]` of the original with their version requirements
-    // as written there.
+    // as written there, but for the newer rand.
     let expected = [
         ("thiserror", "\"1\""),
         ("merlin", "\"3\""),
-        ("rand", "\"0.8\""),
+        ("rand", "\"0.10\""),
         ("subtle", "\"2\""),
         ("decaf448", "path = \"../decaf448\""),
         ("serde", "version = \"1.0\""),

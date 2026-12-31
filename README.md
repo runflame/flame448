@@ -626,8 +626,8 @@ cell (sections 6 and 7) are not in its list.
   workspace;
 * line 36, the feature `nightly = ["curve25519-dalek/alloc",
   "bulletproofs/nightly"]`: goes, since neither dependency has it;
-* point `merlin` at `flame448/merlin` and enable `dynamic-labels` so
-  `flamevm` uses the same STROBE-256 transcripts as the protocol crates.
+* point `merlin` at `flame448/merlin` so `flamevm` uses the same STROBE-256
+  transcripts as the protocol crates.
 
 The root workspace cannot hold both stacks. Its members `musig` and
 `spacesuit` have the names and the version of the crates here, and Cargo

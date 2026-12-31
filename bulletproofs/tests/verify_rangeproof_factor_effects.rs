@@ -31,7 +31,7 @@ use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{CryptoRng, RngCore, SeedableRng};
+use rand_core::{CryptoRng, Rng, SeedableRng};
 
 use verify_rangeproof_factor_kit::*;
 
@@ -75,7 +75,7 @@ fn prove_with_the_crate(n: usize, m: usize, seed: u64) -> (Vec<CompressedDecaf>,
 }
 
 /// The verdict of the crate on `proof`, and the transcript it leaves.
-fn verify<R: RngCore + CryptoRng>(
+fn verify<R: CryptoRng>(
     n: usize,
     commitments: &[CompressedDecaf],
     proof: &[u8],
@@ -213,7 +213,7 @@ fn move_blinding(share: &ProofShare, k: Scalar, c: Scalar) -> ProofShare {
 
 /// Two parties and a dealer that checks their shares with `source`.
 /// The second party puts its share through `move_blinding(_, k, c)`.
-fn aggregate<R: RngCore + CryptoRng>(
+fn aggregate<R: CryptoRng>(
     source: &mut R,
     k: Scalar,
     c: Scalar,
