@@ -482,7 +482,7 @@ fn the_prover_refuses_vectors_of_the_wrong_length() {
 
 #[test]
 fn arbitrary_bytes_are_rejected_without_a_panic() {
-    use rand_core::RngCore;
+    use rand_core::Rng;
 
     let mut rng = ChaCha20Rng::seed_from_u64(7);
     let (st, _) = prove(b"garbage", 4, &mut rng);

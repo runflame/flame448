@@ -33,7 +33,7 @@ use merlin::Transcript;
 use starsig::{BatchVerifier, Signature, VerificationKey};
 
 // A key pair.
-let privkey = Scalar::random(&mut rand::thread_rng());
+let privkey = Scalar::random(&mut rand::rng());
 let pubkey = VerificationKey::from_secret(&privkey);
 
 // Sign a byte string under a label that says what it is.
@@ -52,7 +52,7 @@ let bytes: [u8; 112] = payment.to_bytes();
 let payment = Signature::from_bytes(bytes).expect("a canonical encoding");
 
 // Verification of many signatures is cheaper as a batch.
-let mut batch = BatchVerifier::new(rand::thread_rng());
+let mut batch = BatchVerifier::new(rand::rng());
 signature.verify_message_batched(b"greeting", b"hello", pubkey, &mut batch);
 payment.verify_batched(&mut transcript.clone(), pubkey, &mut batch);
 assert!(batch.verify().is_ok());
@@ -71,7 +71,7 @@ starsig = { path = "../starsig" }
   It is the key of the signing key zero, so anyone can make a signature that verifies against it.
   A caller that takes a valid signature for an authorization must reject this key itself.
 * The generator given to a `BatchVerifier` supplies one secret factor for each statement.
-  It must be seeded with entropy that the signers can neither know nor influence, such as `rand::thread_rng()`:
+  It must be seeded with entropy that the signers can neither know nor influence, such as `rand::rng()`:
   whoever knows the factors beforehand can make invalid signatures cancel each other in the batch.
 * `SingleVerifier` is meant for one statement. With one statement, and with none, which is an error, it behaves as in the Ristretto crate.
   If the closure given to `SingleVerifier::verify` appends several, the result is `Ok` only if every one of them holds.

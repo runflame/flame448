@@ -15,18 +15,16 @@ description = "Merlin transcripts over STROBE-256/1600 for flame448"
 keccak = { version = "0.1.0", default-features = false }
 byteorder = { version = "1.2.4", default-features = false }
 zeroize = { version = "1", default-features = false, features = ["zeroize_derive"] }
-rand_core = { version = "0.6", default-features = false }
+rand_core = { version = "0.10", default-features = false }
 hex = {version = "0.3", default-features = false, optional = true}
 
 [dev-dependencies]
 strobe-rs = "0.5"
-rand_core = { version = "0.6", features = ["getrandom"] }
-rand_chacha = "0.3"
+rand = "0.10"
+rand_chacha = "0.10"
 
 [features]
 default = ["std"]
 nightly = []
 debug-transcript = ["std", "hex"]
-std = ["rand_core/std", "byteorder/std"]
-# Accept `&[u8]` labels instead of the default `&'static [u8]`.
-dynamic-labels = []
+std = ["byteorder/std"]

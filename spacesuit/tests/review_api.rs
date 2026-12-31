@@ -20,7 +20,7 @@ use decaf448::constants::BASEPOINT_ORDER;
 use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 
 use spacesuit::{cloak, range_proof, AllocatedValue, BitRange, SignedInteger, Value};
@@ -652,8 +652,8 @@ fn review_signed_integer_arithmetic_matches_integers() {
         // Magnitudes of every size, so that small factors and sums near
         // the ends of the range both come up.
         let mut draw = || -> i128 {
-            let magnitude = i128::from(rng.gen::<u64>() >> rng.gen_range(0..64));
-            if rng.gen() {
+            let magnitude = i128::from(rng.random::<u64>() >> rng.random_range(0..64));
+            if rng.random() {
                 -magnitude
             } else {
                 magnitude

@@ -9,7 +9,7 @@ use decaf448::decaf::{CompressedDecaf, DecafPoint};
 use decaf448::scalar::Scalar;
 use decaf448::traits::{MultiscalarMul, VartimeMultiscalarMul};
 use merlin::Transcript;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 
 use crate::errors::ProofError;
 use crate::inner_product_proof::inner_product;
@@ -63,7 +63,7 @@ impl LinearProof {
     /// if `G_vec` is the odd one out and
     /// [`ProofError::InvalidInputLength`] in every other case.
     #[allow(clippy::too_many_arguments)]
-    pub fn create<T: RngCore + CryptoRng>(
+    pub fn create<T: CryptoRng>(
         transcript: &mut Transcript,
         rng: &mut T,
         // Commitment to witness
@@ -490,7 +490,7 @@ mod tests {
     impl Instance {
         /// Commits to a random vector `a` of length `n` and proves its
         /// inner product with a random public vector `b`.
-        fn new<R: RngCore + CryptoRng>(n: usize, rng: &mut R) -> Instance {
+        fn new<R: CryptoRng>(n: usize, rng: &mut R) -> Instance {
             let bp_gens = BulletproofGens::new(n, 1);
             let G: Vec<DecafPoint> = bp_gens.share(0).G(n).cloned().collect();
 
@@ -563,7 +563,7 @@ mod tests {
     }
 
     fn test_helper(n: usize) {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let instance = Instance::new(n, &mut rng);
         let proof = &instance.proof;
 

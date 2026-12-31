@@ -8,7 +8,7 @@ use bulletproofs::{BulletproofGens, PedersenGens};
 use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::{CryptoRng, Rng, SeedableRng};
+use rand::{CryptoRng, RngExt, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 
 use spacesuit::{
@@ -24,7 +24,7 @@ fn spacesuit_helper(
     outputs: Vec<Value>,
 ) -> Result<(), R1CSError> {
     let pc_gens = PedersenGens::default();
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
 
     let (proof, in_com, out_com) = prove(bp_gens, &pc_gens, &inputs, &outputs, &mut rng)?;
 
@@ -39,7 +39,7 @@ fn prove<R>(
     rng: &mut R,
 ) -> Result<(R1CSProof, Vec<CommittedValue>, Vec<CommittedValue>), R1CSError>
 where
-    R: Rng + CryptoRng,
+    R: CryptoRng,
 {
     let mut prover_transcript = Transcript::new(b"TransactionTest");
     let mut prover = Prover::new(pc_gens, &mut prover_transcript);
@@ -1582,12 +1582,12 @@ fn cloak_wiring_follows_the_specification() {
 
 /// A random transaction with up to 7 inputs and outputs and up to 3
 /// flavors, balanced in each flavor.  Inputs may be negative.
-fn random_balanced<R: Rng>(rng: &mut R) -> (Vec<Value>, Vec<Value>) {
+fn random_balanced<R: RngExt>(rng: &mut R) -> (Vec<Value>, Vec<Value>) {
     let flavors = [444u64, 666, 888];
-    let m = rng.gen_range(1..=7usize);
-    let n = rng.gen_range(1..=7usize);
+    let m = rng.random_range(1..=7usize);
+    let n = rng.random_range(1..=7usize);
     // Every flavor in use has a value on each side.
-    let flavor_count = rng.gen_range(1..=m.min(n).min(3));
+    let flavor_count = rng.random_range(1..=m.min(n).min(3));
 
     // The flavors of the values of one side: each flavor once, the rest
     // at random, some of them padding.
@@ -1596,16 +1596,16 @@ fn random_balanced<R: Rng>(rng: &mut R) -> (Vec<Value>, Vec<Value>) {
             .map(|i| {
                 if i < flavor_count {
                     Some(flavors[i])
-                } else if rng.gen_bool(0.2) {
+                } else if rng.random_bool(0.2) {
                     None
                 } else {
-                    Some(flavors[rng.gen_range(0..flavor_count)])
+                    Some(flavors[rng.random_range(0..flavor_count)])
                 }
             })
             .collect();
         // Any order.
         for i in (1..k).rev() {
-            assigned.swap(i, rng.gen_range(0..=i));
+            assigned.swap(i, rng.random_range(0..=i));
         }
         assigned
     };
@@ -1624,7 +1624,7 @@ fn random_balanced<R: Rng>(rng: &mut R) -> (Vec<Value>, Vec<Value>) {
         // The outputs are free, within 32 bits.
         let mut total = 0i128;
         for i in of_flavor(&output_flavors) {
-            let q = rng.gen_range(0..1u64 << 32);
+            let q = rng.random_range(0..1u64 << 32);
             total += q as i128;
             outputs[i] = Value {
                 q: q.into(),
@@ -1637,7 +1637,7 @@ fn random_balanced<R: Rng>(rng: &mut R) -> (Vec<Value>, Vec<Value>) {
         let places = of_flavor(&input_flavors);
         for (count, i) in places.iter().enumerate() {
             let q = if count + 1 < places.len() {
-                rng.gen_range(-(1i128 << 32)..1i128 << 32)
+                rng.random_range(-(1i128 << 32)..1i128 << 32)
             } else {
                 total
             };
@@ -1674,7 +1674,7 @@ fn random_transactions_satisfy_the_constraints_only_when_balanced() {
 
         // One more unit in one output.
         let mut inflated = outputs.clone();
-        let i = rng.gen_range(0..inflated.len());
+        let i = rng.random_range(0..inflated.len());
         inflated[i].q = (inflated[i].q + 1u64.into()).expect("far from the limit");
         let mut bookkeeper = Bookkeeper::new(&pc_gens, seed);
         bookkeeper
@@ -1684,7 +1684,7 @@ fn random_transactions_satisfy_the_constraints_only_when_balanced() {
 
         // One more unit in one input.
         let mut deflated = inputs.clone();
-        let i = rng.gen_range(0..deflated.len());
+        let i = rng.random_range(0..deflated.len());
         deflated[i].q = (deflated[i].q + 1u64.into()).expect("far from the limit");
         let mut bookkeeper = Bookkeeper::new(&pc_gens, seed);
         bookkeeper
@@ -1727,7 +1727,7 @@ fn random_transactions_verify_only_when_balanced() {
         );
 
         let mut inflated = outputs.clone();
-        let i = rng.gen_range(0..inflated.len());
+        let i = rng.random_range(0..inflated.len());
         inflated[i].q = (inflated[i].q + 1u64.into()).expect("far from the limit");
         assert_eq!(
             spacesuit_helper(&bp_gens, inputs.clone(), inflated.clone()),

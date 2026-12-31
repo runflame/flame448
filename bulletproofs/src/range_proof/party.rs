@@ -17,15 +17,12 @@ use core::iter;
 use decaf448::decaf::{CompressedDecaf, DecafPoint};
 use decaf448::scalar::Scalar;
 use decaf448::traits::MultiscalarMul;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use zeroize::Zeroize;
 
 use crate::errors::MPCError;
 use crate::generators::{BulletproofGens, PedersenGens};
 use crate::util;
-
-#[cfg(feature = "std")]
-use rand::thread_rng;
 
 use super::messages::*;
 
@@ -96,7 +93,7 @@ impl<'a> PartyAwaitingPosition<'a> {
         self,
         j: usize,
     ) -> Result<(PartyAwaitingBitChallenge<'a>, BitCommitment), MPCError> {
-        self.assign_position_with_rng(j, &mut thread_rng())
+        self.assign_position_with_rng(j, &mut rand::rng())
     }
 
     /// Gives the party its position `j` in the aggregated proof, and
@@ -107,7 +104,7 @@ impl<'a> PartyAwaitingPosition<'a> {
     /// The blinding factors are drawn from `rng`.  The result is
     /// [`MPCError::InvalidGeneratorsLength`] if `bp_gens` has no
     /// generators for position `j`.
-    pub fn assign_position_with_rng<T: RngCore + CryptoRng>(
+    pub fn assign_position_with_rng<T: CryptoRng>(
         self,
         j: usize,
         rng: &mut T,
@@ -203,7 +200,7 @@ impl PartyAwaitingBitChallenge<'_> {
         self,
         vc: &BitChallenge,
     ) -> (PartyAwaitingPolyChallenge, PolyCommitment) {
-        self.apply_challenge_with_rng(vc, &mut thread_rng())
+        self.apply_challenge_with_rng(vc, &mut rand::rng())
     }
 
     /// Takes the [`BitChallenge`] of the dealer, builds the polynomials
@@ -211,7 +208,7 @@ impl PartyAwaitingBitChallenge<'_> {
     /// the dealer.
     ///
     /// The blinding factors of the commitments are drawn from `rng`.
-    pub fn apply_challenge_with_rng<T: RngCore + CryptoRng>(
+    pub fn apply_challenge_with_rng<T: CryptoRng>(
         self,
         vc: &BitChallenge,
         rng: &mut T,
@@ -366,7 +363,7 @@ mod tests {
     fn secrets_are_wiped_when_a_state_is_dropped() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 1);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let v = 0xa5u64;
         let v_blinding = Scalar::random(&mut rng);

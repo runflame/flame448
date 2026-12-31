@@ -99,7 +99,6 @@ use bulletproofs::range_proof_mpc::party::Party;
 use bulletproofs::{BulletproofGens, PedersenGens};
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::thread_rng;
 
 let pc_gens = PedersenGens::default();
 // Generators for two parties and ranges of up to 64 bits.
@@ -112,8 +111,8 @@ let dealer = Dealer::new(&bp_gens, &pc_gens, &mut transcript, n, m).unwrap();
 // Each party has a value and commits to it.
 let values = [1037578891u64, 271828182];
 let blindings = [
-    Scalar::random(&mut thread_rng()),
-    Scalar::random(&mut thread_rng()),
+    Scalar::random(&mut rand::rng()),
+    Scalar::random(&mut rand::rng()),
 ];
 let value_commitments: Vec<_> = (0..m)
     .map(|j| pc_gens.commit(Scalar::from(values[j]), blindings[j]).compress())

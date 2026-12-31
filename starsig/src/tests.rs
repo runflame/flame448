@@ -646,13 +646,13 @@ fn verify_message_batched() {
     let sig1 = Signature::sign_message(b"label", b"first", privkey);
     let sig2 = Signature::sign_message(b"label", b"second", privkey);
 
-    let mut batch = BatchVerifier::new(rand::thread_rng());
+    let mut batch = BatchVerifier::new(rand::rng());
     sig1.verify_message_batched(b"label", b"first", X, &mut batch);
     sig2.verify_message_batched(b"label", b"second", X, &mut batch);
     assert_eq!(batch.verify(), Ok(()));
 
     // The messages exchanged.
-    let mut bad_batch = BatchVerifier::new(rand::thread_rng());
+    let mut bad_batch = BatchVerifier::new(rand::rng());
     sig1.verify_message_batched(b"label", b"second", X, &mut bad_batch);
     sig2.verify_message_batched(b"label", b"first", X, &mut bad_batch);
     assert_eq!(bad_batch.verify(), Err(StarsigError::InvalidBatch));
@@ -695,10 +695,10 @@ fn message_api_is_the_transcript_api() {
 
 #[test]
 fn empty_batch() {
-    let batch = BatchVerifier::new(rand::thread_rng());
+    let batch = BatchVerifier::new(rand::rng());
     assert_eq!(batch.verify(), Ok(()));
 
-    let batch = BatchVerifier::with_capacity(rand::thread_rng(), 10);
+    let batch = BatchVerifier::with_capacity(rand::rng(), 10);
     assert_eq!(batch.verify(), Ok(()));
 }
 
@@ -725,7 +725,7 @@ fn sign_and_verify_batch() {
         .verify(&mut Transcript::new(b"example transcript 3"), pub3)
         .is_ok());
 
-    let mut batch = BatchVerifier::new(rand::thread_rng());
+    let mut batch = BatchVerifier::new(rand::rng());
 
     sig1.verify_batched(
         &mut Transcript::new(b"example transcript 1"),
@@ -747,7 +747,7 @@ fn sign_and_verify_batch() {
 
     // Invalid batch (wrong message):
 
-    let mut bad_batch = BatchVerifier::new(rand::thread_rng());
+    let mut bad_batch = BatchVerifier::new(rand::rng());
 
     sig1.verify_batched(
         &mut Transcript::new(b"example transcript 1"),
@@ -765,7 +765,7 @@ fn sign_and_verify_batch() {
 
     // Invalid batch (wrong key):
 
-    let mut bad_batch = BatchVerifier::new(rand::thread_rng());
+    let mut bad_batch = BatchVerifier::new(rand::rng());
 
     sig1.verify_batched(
         &mut Transcript::new(b"example transcript 1"),
@@ -787,7 +787,7 @@ fn sign_and_verify_batch() {
 
     // Invalid batch (wrong signature):
 
-    let mut bad_batch = BatchVerifier::new(rand::thread_rng());
+    let mut bad_batch = BatchVerifier::new(rand::rng());
 
     sig1.verify_batched(
         &mut Transcript::new(b"example transcript 1"),

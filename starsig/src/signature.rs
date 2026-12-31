@@ -5,7 +5,7 @@ use decaf448::constants::DECAF_BASEPOINT_POINT;
 use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 
 use super::batch::{BatchVerification, SingleVerifier};
 use super::errors::StarsigError;
@@ -29,12 +29,12 @@ impl Signature {
     /// the message to it beforehand, and the verifier must bring a transcript
     /// to the same state.
     pub fn sign(transcript: &mut Transcript, privkey: Scalar) -> Signature {
-        Self::sign_with_rng(transcript, privkey, &mut rand::thread_rng())
+        Self::sign_with_rng(transcript, privkey, &mut rand::rng())
     }
 
     /// The signing algorithm, with the source of fresh entropy as a
     /// parameter so that tests can fix it.
-    pub(crate) fn sign_with_rng<T: RngCore + CryptoRng>(
+    pub(crate) fn sign_with_rng<T: CryptoRng>(
         transcript: &mut Transcript,
         privkey: Scalar,
         external_rng: &mut T,

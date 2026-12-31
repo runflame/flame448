@@ -5,7 +5,7 @@
 
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
 
-use rand::Rng;
+use rand::RngExt;
 
 use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
@@ -31,10 +31,10 @@ impl Statement {
     fn random(n: usize, m: usize) -> Statement {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(n, m);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let (min, max) = (0u64, ((1u128 << n) - 1) as u64);
-        let values: Vec<u64> = (0..m).map(|_| rng.gen_range(min..=max)).collect();
+        let values: Vec<u64> = (0..m).map(|_| rng.random_range(min..=max)).collect();
         let blindings: Vec<Scalar> = (0..m).map(|_| Scalar::random(&mut rng)).collect();
 
         Statement {

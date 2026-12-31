@@ -2,7 +2,7 @@ use decaf448::constants::DECAF_BASEPOINT_POINT;
 use decaf448::decaf::DecafPoint;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 
 use starsig::{Signature, TranscriptProtocol, VerificationKey};
 
@@ -116,12 +116,12 @@ impl Signer {
         x_i: Scalar,
         context: C,
     ) -> (SignerAwaitingPrecommitments<'t, C>, NoncePrecommitment) {
-        Self::start_with_rng(transcript, position, x_i, context, &mut rand::thread_rng())
+        Self::start_with_rng(transcript, position, x_i, context, &mut rand::rng())
     }
 
     /// The first step of the protocol, with the source of fresh entropy as
     /// a parameter so that tests can fix it.
-    pub(crate) fn start_with_rng<'t, C: MusigContext, T: RngCore + CryptoRng>(
+    pub(crate) fn start_with_rng<'t, C: MusigContext, T: CryptoRng>(
         transcript: &'t mut Transcript,
         position: usize,
         x_i: Scalar,

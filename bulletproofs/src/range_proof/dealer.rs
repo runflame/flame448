@@ -24,12 +24,9 @@ use crate::inner_product_proof;
 use crate::range_proof::RangeProof;
 use crate::transcript::TranscriptProtocol;
 
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 
 use crate::util;
-
-#[cfg(feature = "std")]
-use rand::thread_rng;
 
 use super::messages::*;
 
@@ -331,7 +328,7 @@ impl DealerAwaitingProofShares<'_, '_> {
     /// [`MPCError::MalformedProofShares`] names no party.
     #[cfg(feature = "std")]
     pub fn receive_shares(self, proof_shares: &[ProofShare]) -> Result<RangeProof, MPCError> {
-        self.receive_shares_with_rng(proof_shares, &mut thread_rng())
+        self.receive_shares_with_rng(proof_shares, &mut rand::rng())
     }
 
     /// Takes the [`ProofShare`] of every party, in the order of their
@@ -366,7 +363,7 @@ impl DealerAwaitingProofShares<'_, '_> {
     /// them,
     /// [`receive_trusted_shares`](DealerAwaitingProofShares::receive_trusted_shares)
     /// gives the same proof without the cost of verifying it.
-    pub fn receive_shares_with_rng<T: RngCore + CryptoRng>(
+    pub fn receive_shares_with_rng<T: CryptoRng>(
         mut self,
         proof_shares: &[ProofShare],
         rng: &mut T,

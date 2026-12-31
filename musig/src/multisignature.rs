@@ -3,7 +3,7 @@ use core::iter;
 use decaf448::constants::DECAF_BASEPOINT_POINT;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::{CryptoRng, RngCore};
+use rand::CryptoRng;
 use starsig::{
     BatchVerification, Signature, SingleVerifier, StarsigError, TranscriptProtocol, VerificationKey,
 };
@@ -89,7 +89,7 @@ impl Multisignature for Signature {
         P::Item: Borrow<Scalar>,
         P::IntoIter: ExactSizeIterator,
     {
-        sign_multi_with_rng(privkeys, messages, transcript, &mut rand::thread_rng())
+        sign_multi_with_rng(privkeys, messages, transcript, &mut rand::rng())
     }
 
     fn verify_multi<M: AsRef<[u8]>>(
@@ -136,7 +136,7 @@ where
     P: IntoIterator,
     P::Item: Borrow<Scalar>,
     P::IntoIter: ExactSizeIterator,
-    T: RngCore + CryptoRng,
+    T: CryptoRng,
 {
     // The keys are gone through twice: for the nonce and for the response.
     let privkeys: Vec<P::Item> = privkeys.into_iter().collect();

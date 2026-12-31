@@ -66,7 +66,7 @@ use decaf448::scalar::Scalar;
 use decaf448::traits::IsIdentity;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{CryptoRng, RngCore, SeedableRng};
+use rand_core::{CryptoRng, Rng, SeedableRng};
 
 use verify_rangeproof_factor_kit::*;
 
@@ -76,7 +76,7 @@ const LABEL: &[u8] = b"a prover that knows the source";
 const N: usize = 8;
 
 /// The verdict of the crate for bases of the caller's choice.
-fn verify_with<R: RngCore + CryptoRng>(
+fn verify_with<R: CryptoRng>(
     pc_gens: &PedersenGens,
     n: usize,
     made: &Made,
@@ -94,7 +94,7 @@ fn verify_with<R: RngCore + CryptoRng>(
 }
 
 /// The verdict of the crate when its source of randomness is `source`.
-fn verify<R: RngCore + CryptoRng>(n: usize, made: &Made, source: &mut R) -> Result<(), ProofError> {
+fn verify<R: CryptoRng>(n: usize, made: &Made, source: &mut R) -> Result<(), ProofError> {
     verify_with(&PedersenGens::default(), n, made, source)
 }
 

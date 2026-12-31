@@ -19,7 +19,7 @@ use decaf448::scalar::Scalar;
 use decaf448::traits::Identity;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{CryptoRng, RngCore, SeedableRng};
+use rand_core::{Rng, SeedableRng};
 use starsig::{
     BatchCheckpoint, BatchVerification, BatchVerifier, Signature, StarsigError, TranscriptProtocol,
     VerificationKey,
@@ -304,26 +304,27 @@ struct Counting {
     bytes: usize,
 }
 
-impl RngCore for Counting {
-    fn next_u32(&mut self) -> u32 {
+impl rand_core::TryRng for Counting {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
         self.bytes += 4;
-        self.inner.next_u32()
+        Ok(self.inner.next_u32())
     }
-    fn next_u64(&mut self) -> u64 {
+
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
         self.bytes += 8;
-        self.inner.next_u64()
+        Ok(self.inner.next_u64())
     }
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         self.bytes += dest.len();
-        self.inner.fill_bytes(dest)
-    }
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
+        self.inner.fill_bytes(dest);
         Ok(())
     }
 }
 
-impl CryptoRng for Counting {}
+impl rand_core::TryCryptoRng for Counting {}
 
 #[test]
 fn every_statement_gets_a_factor_of_its_own() {

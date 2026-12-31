@@ -67,7 +67,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{RngCore, SeedableRng};
+    use rand::{Rng, SeedableRng};
 
     use crate::constants;
     use crate::decaf::DecafPoint;

@@ -75,12 +75,13 @@ fn manifest_table(header: &str) -> Vec<&'static str> {
 #[test]
 fn manifest_keeps_the_dependencies_of_the_original() {
     // The `[dependencies]` of the original with their version requirements
-    // as written there, and decaf448 in the place of curve25519-dalek.
+    // as written there, but for the newer rand and rand_core, and decaf448
+    // in the place of curve25519-dalek.
     let expected = [
         ("thiserror", "\"1\""),
         ("merlin", "\"3\""),
-        ("rand_core", "version = \"0.6\""),
-        ("rand", "\"0.8\""),
+        ("rand_core", "version = \"0.10\""),
+        ("rand", "\"0.10\""),
         ("decaf448", "path = \"../decaf448\""),
         ("serde", "version = \"1.0\""),
         ("hex", "\"^0.3\""),

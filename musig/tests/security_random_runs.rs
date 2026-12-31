@@ -22,7 +22,7 @@ use musig::{
     Multikey, Multimessage, Multisignature, MusigContext, MusigError, Signature, Signer,
     VerificationKey,
 };
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 
 fn transcript() -> Transcript {
@@ -60,36 +60,36 @@ impl<T: Copy> Round<T> {
     /// messages of the other run instead.
     fn disturb(&mut self, rng: &mut ChaCha20Rng, other: &Round<T>, n: usize) {
         let len = self.messages.len();
-        if len < n && rng.gen_ratio(1, 2) {
+        if len < n && rng.random_ratio(1, 2) {
             for k in len..n {
                 self.messages.push(other.messages[k]);
                 self.origins.push(other.origins[k]);
             }
             return;
         }
-        match rng.gen_range(0..18) {
+        match rng.random_range(0..18) {
             0 => {
                 self.messages.pop();
                 self.origins.pop();
             }
             1 if !other.messages.is_empty() => {
-                let k = rng.gen_range(0..other.messages.len());
+                let k = rng.random_range(0..other.messages.len());
                 self.messages.push(other.messages[k]);
                 self.origins.push(other.origins[k]);
             }
             2 if len > 0 && !other.messages.is_empty() => {
-                let j = rng.gen_range(0..len);
-                let k = rng.gen_range(0..other.messages.len());
+                let j = rng.random_range(0..len);
+                let k = rng.random_range(0..other.messages.len());
                 self.messages[j] = other.messages[k];
                 self.origins[j] = other.origins[k];
             }
             3 if len > 1 => {
-                let (j, k) = (rng.gen_range(0..len), rng.gen_range(0..len));
+                let (j, k) = (rng.random_range(0..len), rng.random_range(0..len));
                 self.messages.swap(j, k);
                 self.origins.swap(j, k);
             }
             4 if len > 1 => {
-                let (j, k) = (rng.gen_range(0..len), rng.gen_range(0..len));
+                let (j, k) = (rng.random_range(0..len), rng.random_range(0..len));
                 self.messages[j] = self.messages[k];
                 self.origins[j] = self.origins[k];
             }
@@ -174,12 +174,12 @@ fn run<C: MusigContext + Clone>(
     // with a signing key drawn at random.
     let parties: Vec<Party> = (0..n)
         .map(|i| Party {
-            position: if rng.gen_ratio(1, 8) {
-                rng.gen_range(0..n + 2)
+            position: if rng.random_ratio(1, 8) {
+                rng.random_range(0..n + 2)
             } else {
                 i
             },
-            x: if rng.gen_ratio(1, 8) {
+            x: if rng.random_ratio(1, 8) {
                 Scalar::random(rng)
             } else {
                 privkeys[i]
@@ -303,7 +303,7 @@ fn runs_with_random_faults_end_as_the_model_says() {
     let mut rng = ChaCha20Rng::from_seed([0x5e; 32]);
     let mut tally = Tally::default();
     for case in 0..250 {
-        let n = rng.gen_range(1..=4);
+        let n = rng.random_range(1..=4);
         let privkeys: Vec<Scalar> = (0..n).map(|_| Scalar::random(&mut rng)).collect();
         let mut keys: Vec<VerificationKey> =
             privkeys.iter().map(VerificationKey::from_secret).collect();
@@ -317,16 +317,16 @@ fn runs_with_random_faults_end_as_the_model_says() {
         } else {
             // Now and then a key that does not decode, the identity, or
             // one key in two places.
-            if rng.gen_ratio(1, 4) {
-                let j = rng.gen_range(0..n);
+            if rng.random_ratio(1, 4) {
+                let j = rng.random_range(0..n);
                 keys[j] = VerificationKey::from_compressed(CompressedDecaf([0xff; 56]));
             }
-            if rng.gen_ratio(1, 8) {
-                let j = rng.gen_range(0..n);
+            if rng.random_ratio(1, 8) {
+                let j = rng.random_range(0..n);
                 keys[j] = VerificationKey::default();
             }
-            if rng.gen_ratio(1, 8) {
-                let j = rng.gen_range(0..n);
+            if rng.random_ratio(1, 8) {
+                let j = rng.random_range(0..n);
                 keys[j] = keys[0];
             }
             let pairs: Vec<(VerificationKey, Vec<u8>)> = keys

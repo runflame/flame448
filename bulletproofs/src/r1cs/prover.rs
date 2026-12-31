@@ -7,7 +7,7 @@ use decaf448::decaf::{CompressedDecaf, DecafPoint};
 use decaf448::scalar::Scalar;
 use decaf448::traits::{Identity, MultiscalarMul};
 use merlin::Transcript;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use zeroize::Zeroize;
 
 use super::checkpoint::SystemId;
@@ -441,15 +441,13 @@ impl<'g, T: BorrowMut<Transcript>> Prover<'g, T> {
         self,
         bp_gens: &BulletproofGens,
     ) -> Result<(R1CSProof, T), R1CSError> {
-        use rand::thread_rng;
-
-        self.prove_with_rng(bp_gens, &mut thread_rng())
+        self.prove_with_rng(bp_gens, &mut rand::rng())
     }
 
     /// Produces the proof with `external_rng` as the source of fresh
     /// randomness for the blinding factors.  The tests call this with a
     /// seeded generator, which makes the proof a function of the inputs.
-    pub(super) fn prove_with_rng<R: RngCore + CryptoRng>(
+    pub(super) fn prove_with_rng<R: CryptoRng>(
         mut self,
         bp_gens: &BulletproofGens,
         external_rng: &mut R,

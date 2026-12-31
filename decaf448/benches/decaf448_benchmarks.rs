@@ -26,7 +26,7 @@ use std::hint::black_box;
 use criterion::measurement::Measurement;
 use criterion::{criterion_main, BatchSize, BenchmarkGroup, BenchmarkId, Criterion};
 use rand::rngs::StdRng;
-use rand::{RngCore, SeedableRng};
+use rand::{Rng, SeedableRng};
 
 use decaf448::constants::DECAF_BASEPOINT_POINT;
 use decaf448::{DecafPoint, Scalar};

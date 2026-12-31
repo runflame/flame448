@@ -270,7 +270,7 @@ fn test_vectors_verify_as_described() {
     third.append_message(b"empty", b"");
 
     // All three as one batch.
-    let mut batch = BatchVerifier::new(rand::thread_rng());
+    let mut batch = BatchVerifier::new(rand::rng());
     vectors[0]
         .signature
         .verify_batched(&mut first(), vectors[0].X, &mut batch);

@@ -5,7 +5,7 @@ use decaf448::constants::DECAF_BASEPOINT_POINT;
 use decaf448::decaf::DecafPoint;
 use decaf448::scalar::Scalar;
 use decaf448::traits::{IsIdentity, VartimeMultiscalarMul};
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 
 use super::errors::StarsigError;
 
@@ -151,18 +151,18 @@ impl BatchVerification for SingleVerifier {
 /// bytes for each statement, and the verdict is only as good as they are
 /// secret. The generator must be seeded with entropy that whoever supplies
 /// the signatures can neither know nor influence: a system generator such
-/// as `rand::thread_rng()`, never a fixed seed, and never a seed derived
+/// as `rand::rng()`, never a fixed seed, and never a seed derived
 /// from the contents of the batch alone. Somebody who knows the factors
 /// beforehand can prepare invalid statements whose errors cancel in the
 /// sum, and the batch accepts them.
-pub struct BatchVerifier<R: RngCore + CryptoRng> {
+pub struct BatchVerifier<R: CryptoRng> {
     rng: R,
     basepoint_scalar: Scalar,
     dyn_weights: Vec<Scalar>,
     dyn_points: Vec<Option<DecafPoint>>,
 }
 
-impl<R: RngCore + CryptoRng> BatchVerifier<R> {
+impl<R: CryptoRng> BatchVerifier<R> {
     /// Makes an empty batch. The `rng` supplies the random factors, which
     /// must be unpredictable to whoever supplies the statements: see the
     /// requirements on the generator in the documentation of the type.
@@ -208,7 +208,7 @@ impl<R: RngCore + CryptoRng> BatchVerifier<R> {
     }
 }
 
-impl<R: RngCore + CryptoRng> BatchCheckpoint for BatchVerifier<R> {
+impl<R: CryptoRng> BatchCheckpoint for BatchVerifier<R> {
     fn snapshot(&self) -> BatchSnapshot {
         // `append` extends both vectors by the terms of one statement, so
         // a single length describes them.
@@ -226,7 +226,7 @@ impl<R: RngCore + CryptoRng> BatchCheckpoint for BatchVerifier<R> {
     }
 }
 
-impl<R: RngCore + CryptoRng> BatchVerification for BatchVerifier<R> {
+impl<R: CryptoRng> BatchVerification for BatchVerifier<R> {
     fn append<I, J>(&mut self, basepoint_scalar: I::Item, dynamic_scalars: I, dynamic_points: J)
     where
         I: IntoIterator<Item = Scalar>,

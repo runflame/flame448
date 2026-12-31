@@ -244,7 +244,7 @@ mod tests {
         // Prover's scope
         let (proof, input_com, output_com) = {
             let mut prover_transcript = Transcript::new(b"ShuffleTest");
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             let mut prover = Prover::new(&pc_gens, &mut prover_transcript);
 
@@ -290,7 +290,7 @@ mod tests {
         let bp_gens = BulletproofGens::new(128, 1);
 
         let run = |negated: bool| -> Result<(), R1CSError> {
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
             let mut prover = Prover::new(&pc_gens, Transcript::new(b"ShuffleTest"));
             let (x_com, x) = prover.commit(Scalar::from(7u64), Scalar::random(&mut rng));
             let (y_com, y) = prover.commit(Scalar::from(7u64), Scalar::random(&mut rng));
@@ -316,7 +316,7 @@ mod tests {
     fn scalar_shuffle_rejects_lists_of_different_lengths() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(128, 1);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"ShuffleTest"));
         let vars: Vec<Variable> = (0..3u64)
@@ -472,7 +472,7 @@ mod tests {
         // Prover's scope
         let (proof, input_com, output_com) = {
             let mut prover_transcript = Transcript::new(b"ValueShuffleTest");
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             let mut prover = Prover::new(&pc_gens, &mut prover_transcript);
             let (input_com, input_vars) = input.commit(&mut prover, &mut rng);
@@ -507,7 +507,7 @@ mod tests {
 
         type Written = fn(&AllocatedValue, &AllocatedValue) -> [LinearCombination; 2];
         let run = |written: Written| -> Result<(), R1CSError> {
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
             let mut prover = Prover::new(&pc_gens, Transcript::new(b"ValueShuffleTest"));
             let (x_com, x) = yuan(4).commit(&mut prover, &mut rng);
             let (y_com, y) = yuan(4).commit(&mut prover, &mut rng);
@@ -532,7 +532,7 @@ mod tests {
     #[test]
     fn value_shuffle_rejects_lists_of_different_lengths() {
         let pc_gens = PedersenGens::default();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"ValueShuffleTest"));
         let (_, vars) = vec![peso(1), yuan(4), euro(8)].commit(&mut prover, &mut rng);
 
@@ -559,7 +559,7 @@ mod tests {
     #[test]
     fn shuffles_defer_their_multipliers() {
         let pc_gens = PedersenGens::default();
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut prover = Prover::new(&pc_gens, Transcript::new(b"ValueShuffleTest"));
         let (_, vars) = vec![peso(1), yuan(4), euro(8)].commit(&mut prover, &mut rng);
 
@@ -691,7 +691,7 @@ mod tests {
         // Prover's scope
         let (proof, input_com, output_com) = {
             let mut prover_transcript = Transcript::new(b"PaddedShuffleTest");
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             let mut prover = Prover::new(&pc_gens, &mut prover_transcript);
             let (input_com, input_vars) = input.commit(&mut prover, &mut rng);

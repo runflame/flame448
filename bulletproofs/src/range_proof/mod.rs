@@ -18,9 +18,7 @@ use crate::inner_product_proof::InnerProductProof;
 use crate::transcript::TranscriptProtocol;
 use crate::util;
 
-#[cfg(feature = "std")]
-use rand::thread_rng;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use serde::de::Visitor;
 use serde::{self, Deserialize, Deserializer, Serialize, Serializer};
 
@@ -91,7 +89,7 @@ impl RangeProof {
     ///
     /// This is [`RangeProof::prove_multiple_with_rng`] for one value.
     /// The blinding factors of the proof are drawn from `rng`.
-    pub fn prove_single_with_rng<T: RngCore + CryptoRng>(
+    pub fn prove_single_with_rng<T: CryptoRng>(
         bp_gens: &BulletproofGens,
         pc_gens: &PedersenGens,
         transcript: &mut Transcript,
@@ -123,7 +121,6 @@ impl RangeProof {
     /// use bulletproofs::{BulletproofGens, PedersenGens, RangeProof};
     /// use decaf448::scalar::Scalar;
     /// use merlin::Transcript;
-    /// use rand::thread_rng;
     ///
     /// // The generators of the Pedersen commitment to the value.  They
     /// // need not be related to the Bulletproofs generators.
@@ -136,7 +133,7 @@ impl RangeProof {
     /// let secret_value = 1037578891u64;
     ///
     /// // The blinding factor of its commitment is chosen by the caller.
-    /// let blinding = Scalar::random(&mut thread_rng());
+    /// let blinding = Scalar::random(&mut rand::rng());
     ///
     /// // A proof continues the transcript it is given.  This one starts
     /// // with nothing but a label.
@@ -178,7 +175,7 @@ impl RangeProof {
             v,
             v_blinding,
             n,
-            &mut thread_rng(),
+            &mut rand::rng(),
         )
     }
 
@@ -201,7 +198,7 @@ impl RangeProof {
     /// The values are not checked to fit in `n` bits.  A proof for a
     /// value outside the range is created all the same, and it does not
     /// verify.
-    pub fn prove_multiple_with_rng<T: RngCore + CryptoRng>(
+    pub fn prove_multiple_with_rng<T: CryptoRng>(
         bp_gens: &BulletproofGens,
         pc_gens: &PedersenGens,
         transcript: &mut Transcript,
@@ -269,7 +266,6 @@ impl RangeProof {
     /// use bulletproofs::{BulletproofGens, PedersenGens, RangeProof};
     /// use decaf448::scalar::Scalar;
     /// use merlin::Transcript;
-    /// use rand::thread_rng;
     ///
     /// // The generators of the Pedersen commitments to the values.  They
     /// // need not be related to the Bulletproofs generators.
@@ -282,7 +278,7 @@ impl RangeProof {
     /// let secrets = [4242344947u64, 3718732727u64, 2255562556u64, 2526146994u64];
     ///
     /// // The blinding factors of their commitments are chosen by the caller.
-    /// let blindings: Vec<_> = (0..4).map(|_| Scalar::random(&mut thread_rng())).collect();
+    /// let blindings: Vec<_> = (0..4).map(|_| Scalar::random(&mut rand::rng())).collect();
     ///
     /// // A proof continues the transcript it is given.  This one starts
     /// // with nothing but a label.
@@ -325,7 +321,7 @@ impl RangeProof {
             values,
             blindings,
             n,
-            &mut thread_rng(),
+            &mut rand::rng(),
         )
     }
 
@@ -333,7 +329,7 @@ impl RangeProof {
     ///
     /// This is [`RangeProof::verify_multiple_with_rng`] for one
     /// commitment.  What is said there about `rng` holds here.
-    pub fn verify_single_with_rng<T: RngCore + CryptoRng>(
+    pub fn verify_single_with_rng<T: CryptoRng>(
         &self,
         bp_gens: &BulletproofGens,
         pc_gens: &PedersenGens,
@@ -358,7 +354,7 @@ impl RangeProof {
         V: &CompressedDecaf,
         n: usize,
     ) -> Result<(), ProofError> {
-        self.verify_single_with_rng(bp_gens, pc_gens, transcript, V, n, &mut thread_rng())
+        self.verify_single_with_rng(bp_gens, pc_gens, transcript, V, n, &mut rand::rng())
     }
 
     /// Verifies the aggregated proof against the given value commitments.
@@ -407,7 +403,7 @@ impl RangeProof {
     ///   for another number of them or for another bitsize, it continues
     ///   another transcript, or one of its elements or one of the
     ///   commitments is not the encoding of a group element.
-    pub fn verify_multiple_with_rng<T: RngCore + CryptoRng>(
+    pub fn verify_multiple_with_rng<T: CryptoRng>(
         &self,
         bp_gens: &BulletproofGens,
         pc_gens: &PedersenGens,
@@ -547,7 +543,7 @@ impl RangeProof {
             transcript,
             value_commitments,
             n,
-            &mut thread_rng(),
+            &mut rand::rng(),
         )
     }
 
@@ -699,9 +695,9 @@ mod tests {
     use crate::inner_product_proof::inner_product;
     use decaf448::constants::BASEPOINT_ORDER;
     use decaf448::traits::Identity;
-    use rand::Rng;
+    use rand::RngExt;
     use rand_chacha::ChaCha20Rng;
-    use rand_core::SeedableRng;
+    use rand_core::{Rng, SeedableRng};
 
     const LABEL: &[u8] = b"AggregatedRangeProofTest";
 
@@ -742,7 +738,7 @@ mod tests {
 
     #[test]
     fn test_delta() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let y = Scalar::random(&mut rng);
         let z = Scalar::random(&mut rng);
 
@@ -769,7 +765,7 @@ mod tests {
 
     #[test]
     fn delta_of_an_aggregated_proof() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let y = Scalar::random(&mut rng);
         let z = Scalar::random(&mut rng);
 
@@ -809,11 +805,11 @@ mod tests {
 
         // Prover's scope
         let (proof_bytes, value_commitments) = {
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
 
             // 0. Create witness data
             let (min, max) = (0u64, max_value(n));
-            let values: Vec<u64> = (0..m).map(|_| rng.gen_range(min..=max)).collect();
+            let values: Vec<u64> = (0..m).map(|_| rng.random_range(min..=max)).collect();
             let blindings: Vec<Scalar> = (0..m).map(|_| Scalar::random(&mut rng)).collect();
 
             // 1. Create the proof
@@ -938,7 +934,7 @@ mod tests {
     fn create_and_verify_the_ends_of_the_range() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(64, 2);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         for n in [8, 16, 32, 64] {
             let values = [0, max_value(n)];
@@ -986,7 +982,7 @@ mod tests {
     fn a_value_outside_the_range_has_no_valid_proof() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(64, 1);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let cases = [
             (8, 1u64 << 8),
@@ -1077,25 +1073,25 @@ mod tests {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(n, m);
 
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut transcript = Transcript::new(LABEL);
 
         // Parties 0, 2 are honest and use a 32-bit value
-        let v0 = rng.gen::<u32>() as u64;
+        let v0 = rng.random::<u32>() as u64;
         let v0_blinding = Scalar::random(&mut rng);
         let party0 = Party::new(&bp_gens, &pc_gens, v0, v0_blinding, n).unwrap();
 
-        let v2 = rng.gen::<u32>() as u64;
+        let v2 = rng.random::<u32>() as u64;
         let v2_blinding = Scalar::random(&mut rng);
         let party2 = Party::new(&bp_gens, &pc_gens, v2, v2_blinding, n).unwrap();
 
         // Parties 1, 3 are dishonest and use a value that does not fit
         // in 32 bits: bit 32 or bit 63 is set whatever the other bits are.
-        let v1 = rng.gen::<u64>() | (1 << 32);
+        let v1 = rng.random::<u64>() | (1 << 32);
         let v1_blinding = Scalar::random(&mut rng);
         let party1 = Party::new(&bp_gens, &pc_gens, v1, v1_blinding, n).unwrap();
 
-        let v3 = rng.gen::<u64>() | (1 << 63);
+        let v3 = rng.random::<u64>() | (1 << 63);
         let v3_blinding = Scalar::random(&mut rng);
         let party3 = Party::new(&bp_gens, &pc_gens, v3, v3_blinding, n).unwrap();
 
@@ -1146,10 +1142,10 @@ mod tests {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(n, m);
 
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut transcript = Transcript::new(LABEL);
 
-        let v0 = rng.gen::<u32>() as u64;
+        let v0 = rng.random::<u32>() as u64;
         let v0_blinding = Scalar::random(&mut rng);
         let party0 = Party::new(&bp_gens, &pc_gens, v0, v0_blinding, n).unwrap();
 
@@ -1183,7 +1179,7 @@ mod tests {
     /// challenge \\(x\\) that the shares were made with.
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::type_complexity)]
-    fn run_until_shares_with<'a, 'b, R: RngCore + CryptoRng>(
+    fn run_until_shares_with<'a, 'b, R: CryptoRng>(
         bp_gens: &'b BulletproofGens,
         pc_gens: &'b PedersenGens,
         transcript: &'a mut Transcript,
@@ -1231,7 +1227,7 @@ mod tests {
     }
 
     /// `run_until_shares_with` when every message arrives as it was sent.
-    fn run_until_shares<'a, 'b, R: RngCore + CryptoRng>(
+    fn run_until_shares<'a, 'b, R: CryptoRng>(
         bp_gens: &'b BulletproofGens,
         pc_gens: &'b PedersenGens,
         transcript: &'a mut Transcript,
@@ -1252,10 +1248,10 @@ mod tests {
     fn multiparty_create_and_verify() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(64, 8);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         for (n, m) in [(8, 1), (8, 2), (16, 4), (32, 8), (64, 2)] {
-            let values: Vec<u64> = (0..m).map(|_| rng.gen_range(0..=max_value(n))).collect();
+            let values: Vec<u64> = (0..m).map(|_| rng.random_range(0..=max_value(n))).collect();
 
             let mut transcript = Transcript::new(LABEL);
             let (dealer, shares, commitments) =
@@ -1387,7 +1383,7 @@ mod tests {
     fn dealer_rejects_a_wrong_number_of_messages() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 4);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let n = 8;
         let values = [3u64, 250];
 
@@ -1466,7 +1462,7 @@ mod tests {
     fn shares_of_the_wrong_size_are_blamed() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(16, 4);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let n = 8;
         let values = [1u64, 2, 3, 4];
 
@@ -1551,7 +1547,7 @@ mod tests {
             }),
         ];
 
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         for (name, tamper) in tamperings {
             for bad_party in 0..4 {
                 let mut transcript = Transcript::new(LABEL);
@@ -1577,7 +1573,7 @@ mod tests {
     fn audit_blames_every_tampered_share() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 4);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let values = [9u64, 99, 199, 249];
 
         // The shares of parties 0 and 3 change places.
@@ -1611,7 +1607,7 @@ mod tests {
     fn audit_blames_a_party_whose_commitments_do_not_match_its_share() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 4);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let values = [9u64, 99, 199, 249];
         let B = pc_gens.B;
 
@@ -1684,7 +1680,7 @@ mod tests {
     fn audit_compares_t_x_with_the_inner_product_of_the_vectors() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 4);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let values = [9u64, 99, 199, 249];
         let B = pc_gens.B;
 
@@ -1720,7 +1716,7 @@ mod tests {
     fn trusted_shares_are_not_checked() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 2);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let mut transcript = Transcript::new(LABEL);
         let (dealer, mut shares, commitments) =
@@ -1742,7 +1738,7 @@ mod tests {
     fn messages_keep_their_size_and_content_when_serialized() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(16, 2);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let (n, m) = (16, 2);
 
         // Every message goes through its serialized form.
@@ -1758,7 +1754,7 @@ mod tests {
         let mut parties = Vec::new();
         let mut bit_commitments = Vec::new();
         for j in 0..m {
-            let v = rng.gen::<u16>() as u64;
+            let v = rng.random::<u16>() as u64;
             let party = Party::new(&bp_gens, &pc_gens, v, Scalar::random(&mut rng), n).unwrap();
             let (party, bit_commitment) = party.assign_position(j).unwrap();
             parties.push(party);
@@ -1861,7 +1857,7 @@ mod tests {
     fn prover_reports_errors_in_the_documented_order() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(32, 4);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
 
         let mut prove = |n: usize, values: usize, blindings: usize| {
             let values = vec![1u64; values];
@@ -2006,7 +2002,7 @@ mod tests {
             let pc_gens = PedersenGens::default();
             let bp_gens = BulletproofGens::new(n, m);
 
-            let values: Vec<u64> = (0..m).map(|_| rng.gen::<u64>() >> (64 - n)).collect();
+            let values: Vec<u64> = (0..m).map(|_| rng.random::<u64>() >> (64 - n)).collect();
             let blindings: Vec<Scalar> = (0..m).map(|_| Scalar::random(&mut rng)).collect();
 
             let mut transcript = Transcript::new(LABEL);
@@ -2061,7 +2057,7 @@ mod tests {
     fn prover_and_verifier_leave_the_transcript_in_the_same_state() {
         let pc_gens = PedersenGens::default();
         let bp_gens = BulletproofGens::new(8, 2);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let blindings = [Scalar::random(&mut rng), Scalar::random(&mut rng)];
 
         let mut prover = Transcript::new(LABEL);
@@ -2315,32 +2311,30 @@ mod tests {
         zeroed: Vec<usize>,
     }
 
-    impl RngCore for RiggedRng {
-        fn next_u32(&mut self) -> u32 {
-            rand_core::impls::next_u32_via_fill(self)
+    impl rand_core::TryRng for RiggedRng {
+        type Error = rand_core::Infallible;
+
+        fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+            rand_core::utils::next_word_via_fill(self)
         }
 
-        fn next_u64(&mut self) -> u64 {
-            rand_core::impls::next_u64_via_fill(self)
+        fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+            rand_core::utils::next_word_via_fill(self)
         }
 
-        fn fill_bytes(&mut self, dest: &mut [u8]) {
+        fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
             if self.zeroed.contains(&self.draw) {
                 dest.fill(0);
             } else {
                 self.inner.fill_bytes(dest);
             }
             self.draw += 1;
-        }
-
-        fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-            self.fill_bytes(dest);
             Ok(())
         }
     }
 
     // Only so that the prover takes it.
-    impl CryptoRng for RiggedRng {}
+    impl rand_core::TryCryptoRng for RiggedRng {}
 
     /// A prover without blinding factors makes a proof in which some
     /// elements are the identity and both equations of the verifier hold.
@@ -2349,7 +2343,7 @@ mod tests {
     fn identity_points_are_rejected_in_a_proof_whose_equations_hold() {
         let n = 8;
         let pc_gens = PedersenGens::default();
-        let v_blinding = Scalar::random(&mut rand::thread_rng());
+        let v_blinding = Scalar::random(&mut rand::rng());
 
         // A single party makes 4 + 2n draws: a_blinding, s_blinding, the
         // n entries of s_L and the n entries of s_R, then t_1_blinding

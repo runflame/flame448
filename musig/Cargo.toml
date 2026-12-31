@@ -11,7 +11,7 @@ description = "A pure-Rust implementation of MuSig key aggregation, multi-party 
 [dependencies]
 thiserror = "1"
 merlin = { version = "3", path = "../merlin" }
-rand = "0.8"
+rand = "0.10"
 subtle = "2"
 decaf448 = { path = "../decaf448", features = ["serde", "rand_core"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -21,7 +21,7 @@ path = "../starsig"
 
 [dev-dependencies]
 hex = "0.4"
-rand_chacha = "0.3"
+rand_chacha = "0.10"
 
 [features]
 default = []

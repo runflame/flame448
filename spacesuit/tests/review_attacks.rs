@@ -29,7 +29,7 @@ use bulletproofs::{BulletproofGens, PedersenGens};
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
 use rand::seq::SliceRandom;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 
 use spacesuit::{
@@ -592,14 +592,14 @@ fn assert_accepted(name: &str, inputs: &[Pair], outputs: &[Pair], rng: &mut ChaC
 
 /// A random balanced transaction with `m` inputs and `n` outputs.
 fn random_balanced(rng: &mut ChaCha20Rng, m: usize, n: usize) -> (Vec<Pair>, Vec<Pair>) {
-    let flavor_count = rng.gen_range(1..=m.min(n));
+    let flavor_count = rng.random_range(1..=m.min(n));
     let flavors: Vec<u64> = (0..flavor_count as u64).map(|i| 1000 + 7 * i).collect();
 
     // Each flavor at least once on each side.
     let mut side = |k: usize| -> Vec<usize> {
         let mut flavors: Vec<usize> = (0..flavor_count).collect();
         while flavors.len() < k {
-            flavors.push(rng.gen_range(0..flavor_count));
+            flavors.push(rng.random_range(0..flavor_count));
         }
         flavors.shuffle(rng);
         flavors
@@ -607,7 +607,7 @@ fn random_balanced(rng: &mut ChaCha20Rng, m: usize, n: usize) -> (Vec<Pair>, Vec
     let in_flavors = side(m);
     let out_flavors = side(n);
 
-    let in_quantities: Vec<u64> = (0..m).map(|_| rng.gen_range(0..1u64 << 40)).collect();
+    let in_quantities: Vec<u64> = (0..m).map(|_| rng.random_range(0..1u64 << 40)).collect();
     let mut totals = vec![0u64; flavor_count];
     for (q, f) in in_quantities.iter().zip(&in_flavors) {
         totals[*f] += q;
@@ -622,7 +622,7 @@ fn random_balanced(rng: &mut ChaCha20Rng, m: usize, n: usize) -> (Vec<Pair>, Vec
             let share = if i + 1 == places.len() {
                 rest
             } else {
-                rng.gen_range(0..=rest)
+                rng.random_range(0..=rest)
             };
             out_quantities[*j] = share;
             rest -= share;
@@ -1486,9 +1486,9 @@ fn review_any_changed_wire_is_rejected() {
 
         for attempt in 0..6 {
             let position = if attempt < 4 {
-                rng.gen_range(0..chain_wires)
+                rng.random_range(0..chain_wires)
             } else {
-                rng.gen_range(chain_wires..total)
+                rng.random_range(chain_wires..total)
             };
             let delta = if attempt % 2 == 0 {
                 Scalar::ONE

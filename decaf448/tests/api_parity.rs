@@ -609,11 +609,11 @@ fn optional_multiscalar_mul_fails_on_any_point_that_does_not_decode() {
 #[cfg(feature = "rand_core")]
 fn random_scalars_and_points_from_the_generators_used() {
     use rand::rngs::StdRng;
-    use rand::{CryptoRng, RngCore, SeedableRng};
+    use rand::{CryptoRng, SeedableRng};
 
-    // bulletproofs draws from `&mut rand::thread_rng()` and passes the
+    // bulletproofs draws from `&mut rand::rng()` and passes the
     // generator on as `rng: &mut T`.
-    fn draw<T: RngCore + CryptoRng>(rng: &mut T) -> (Scalar, Scalar, DecafPoint) {
+    fn draw<T: CryptoRng>(rng: &mut T) -> (Scalar, Scalar, DecafPoint) {
         (
             Scalar::random(rng),
             Scalar::random(rng),
@@ -626,7 +626,7 @@ fn random_scalars_and_points_from_the_generators_used() {
     assert_ne!(a, b);
     assert!(!P.is_identity());
 
-    let from_thread_rng = Scalar::random(&mut rand::thread_rng());
+    let from_thread_rng = Scalar::random(&mut rand::rng());
     assert!(bool::from(
         Scalar::from_canonical_bytes(from_thread_rng.to_bytes()).is_some()
     ));

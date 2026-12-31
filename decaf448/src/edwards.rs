@@ -658,7 +658,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{RngCore, SeedableRng};
+    use rand::{Rng, SeedableRng};
 
     use crate::backend::serial::curve_models::CompletedPoint;
     use crate::decaf::DecafPoint;

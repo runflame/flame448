@@ -127,7 +127,7 @@ use core::ops::{AddAssign, SubAssign};
 use core::ops::{Mul, MulAssign};
 
 #[cfg(any(test, feature = "rand_core"))]
-use rand_core::CryptoRngCore;
+use rand_core::CryptoRng;
 
 #[cfg(feature = "digest")]
 use digest::{ExtendableOutput, Update};
@@ -584,7 +584,7 @@ impl DecafPoint {
     /// generator.
     ///
     /// The generator must be cryptographically secure, which is what the
-    /// `CryptoRngCore` bound (`CryptoRng` + `RngCore`) asks for.  It
+    /// `CryptoRng` bound asks for.  It
     /// supplies 112 bytes, which go to [`DecafPoint::from_uniform_bytes`].
     /// Nobody learns the discrete logarithm of the result, the caller
     /// included.
@@ -593,14 +593,13 @@ impl DecafPoint {
     ///
     /// ```
     /// use decaf448::DecafPoint;
-    /// use rand_core::OsRng;
     ///
-    /// let mut csprng = OsRng;
+    /// let mut csprng = rand::rng();
     /// let p: DecafPoint = DecafPoint::random(&mut csprng);
     /// # let _ = p;
     /// ```
     #[cfg(any(test, feature = "rand_core"))]
-    pub fn random<R: CryptoRngCore + ?Sized>(rng: &mut R) -> Self {
+    pub fn random<R: CryptoRng + ?Sized>(rng: &mut R) -> Self {
         let mut uniform_bytes = [0u8; 112];
         rng.fill_bytes(&mut uniform_bytes);
 
@@ -1247,7 +1246,7 @@ mod test {
     use std::vec::Vec;
 
     use rand::rngs::StdRng;
-    use rand::{RngCore, SeedableRng};
+    use rand::{Rng, SeedableRng};
 
     use crate::traits::{IsIdentity, ValidityCheck};
 
@@ -1835,7 +1834,7 @@ mod test {
     #[test]
     fn random_draws_112_bytes() {
         let mut rng = StdRng::seed_from_u64(18);
-        let mut reference = rng.clone();
+        let mut reference = StdRng::seed_from_u64(18);
 
         let P = DecafPoint::random(&mut rng);
         let mut bytes = [0u8; 112];

@@ -48,7 +48,6 @@ use bulletproofs::r1cs::{Prover, Verifier};
 use bulletproofs::{BulletproofGens, PedersenGens};
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::thread_rng;
 use spacesuit::{cloak, ProverCommittable, Value, VerifierCommittable};
 
 // A flavor is a scalar.  An application derives it from the identity of
@@ -74,7 +73,7 @@ let bp_gens = BulletproofGens::new(256, 1);
 // committed variables and makes the proof.
 let (proof, in_commitments, out_commitments) = {
     let mut prover = Prover::new(&pc_gens, Transcript::new(b"doctest example"));
-    let mut rng = thread_rng();
+    let mut rng = rand::rng();
 
     let (in_commitments, in_vars) = inputs.commit(&mut prover, &mut rng);
     let (out_commitments, out_vars) = outputs.commit(&mut prover, &mut rng);

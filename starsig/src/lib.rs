@@ -21,7 +21,7 @@
 //! use starsig::{BatchVerifier, Signature, VerificationKey};
 //!
 //! // A key pair.
-//! let privkey = Scalar::random(&mut rand::thread_rng());
+//! let privkey = Scalar::random(&mut rand::rng());
 //! let pubkey = VerificationKey::from_secret(&privkey);
 //!
 //! // The message is the state of a transcript ...
@@ -40,7 +40,7 @@
 //! let decoded = Signature::from_bytes(bytes).expect("a canonical encoding");
 //!
 //! // Many signatures are cheaper to check together than one by one.
-//! let mut batch = BatchVerifier::new(rand::thread_rng());
+//! let mut batch = BatchVerifier::new(rand::rng());
 //! decoded.verify_batched(&mut transcript.clone(), pubkey, &mut batch);
 //! other.verify_message_batched(b"note", b"hello", pubkey, &mut batch);
 //! assert!(batch.verify().is_ok());

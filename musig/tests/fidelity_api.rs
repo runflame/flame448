@@ -381,7 +381,7 @@ fn flamevm_explicit_signatures() {
     // Deferred verification (external context), from a borrowed array.
     let stored: &[u8; 112] = &wire;
     let starsig = musig::Signature::from_bytes(*stored).expect("canonical bytes");
-    let mut batch = musig::BatchVerifier::new(rand::thread_rng());
+    let mut batch = musig::BatchVerifier::new(rand::rng());
     starsig.verify_batched(&mut signcall_transcript(&message), key, &mut batch);
     assert!(batch.verify().is_ok());
 
@@ -396,7 +396,7 @@ fn flamevm_explicit_signatures() {
             })
         })
         .unwrap();
-    let mut batch = musig::BatchVerifier::new(rand::thread_rng());
+    let mut batch = musig::BatchVerifier::new(rand::rng());
     tampered.verify_batched(&mut signcall_transcript(&message), key, &mut batch);
     assert!(batch.verify().is_err());
 
@@ -451,7 +451,7 @@ fn flamevm_transaction_signatures() {
         .iter()
         .map(|(key, id)| (musig::VerificationKey::from_compressed(*key), *id))
         .collect();
-    let mut batch = musig::BatchVerifier::new(rand::thread_rng());
+    let mut batch = musig::BatchVerifier::new(rand::rng());
     signature.verify_multi_batched(&mut signtx(), txbound_items.clone(), &mut batch);
     assert!(batch.verify().is_ok());
 
@@ -467,7 +467,7 @@ fn flamevm_transaction_signatures() {
         &mut signtx(),
     )
     .expect("sign_multi");
-    let mut batch = musig::BatchVerifier::new(rand::thread_rng());
+    let mut batch = musig::BatchVerifier::new(rand::rng());
     wrong.verify_multi_batched(
         &mut signtx(),
         vec![(musig::VerificationKey::from_compressed(vk1), [1u8; 32])],
@@ -487,7 +487,7 @@ fn flamevm_batched_statements_and_checkpoints() {
     // vm.rs: the VM appends statements of its own to the delegate's batch,
     // with a snapshot per call frame.
     let mut delegate = StubDelegate {
-        batch: musig::BatchVerifier::new(rand::thread_rng()),
+        batch: musig::BatchVerifier::new(rand::rng()),
     };
 
     // An MSM that must be the identity, as vectors with a zero base point
@@ -540,10 +540,7 @@ fn flamevm_batched_statements_and_checkpoints() {
         [Some(B_blinding), qty_point],
     );
 
-    let batch = core::mem::replace(
-        &mut delegate.batch,
-        musig::BatchVerifier::new(rand::thread_rng()),
-    );
+    let batch = core::mem::replace(&mut delegate.batch, musig::BatchVerifier::new(rand::rng()));
     batch.verify().expect("batch verifies on correct witness");
 
     // A wrong blinding factor surfaces when the batch is drained.
@@ -553,10 +550,7 @@ fn flamevm_batched_statements_and_checkpoints() {
         [Scalar::from(99u64), neg_one],
         [Some(B_blinding), qty_point],
     );
-    let batch = core::mem::replace(
-        &mut delegate.batch,
-        musig::BatchVerifier::new(rand::thread_rng()),
-    );
+    let batch = core::mem::replace(&mut delegate.batch, musig::BatchVerifier::new(rand::rng()));
     batch
         .verify()
         .expect_err("batch must reject mismatched blinding");
@@ -569,7 +563,7 @@ fn flamevm_batched_statements_and_checkpoints() {
         .verify_message(b"gas.bench", b"message", key)
         .unwrap();
     for n in [1usize, 8, 64, 256] {
-        let mut batch = BatchVerifier::with_capacity(rand::thread_rng(), n);
+        let mut batch = BatchVerifier::with_capacity(rand::rng(), n);
         for _ in 0..n {
             signature.verify_message_batched(b"gas.bench", b"message", key, &mut batch);
         }

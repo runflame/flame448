@@ -348,7 +348,7 @@ mod test {
     use super::*;
 
     use rand::rngs::StdRng;
-    use rand::{RngCore, SeedableRng};
+    use rand::{Rng, SeedableRng};
 
     /// The largest limb-bounded value, 2^448 - 1.
     const MAX: Scalar56 = Scalar56([MASK; 8]);

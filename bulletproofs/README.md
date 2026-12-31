@@ -75,7 +75,6 @@ The following example shows how to create and verify a 32-bit range proof.
 use bulletproofs::{BulletproofGens, PedersenGens, RangeProof};
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::thread_rng;
 
 // The generators of the commitment to the value.  They do not depend on
 // the generators of the proof.
@@ -88,7 +87,7 @@ let bp_gens = BulletproofGens::new(64, 1);
 let secret_value = 1037578891u64;
 
 // The blinding factor of the commitment to the value.
-let blinding = Scalar::random(&mut thread_rng());
+let blinding = Scalar::random(&mut rand::rng());
 
 // A proof continues a transcript.  This one holds nothing but a domain
 // separator for the example.
@@ -127,7 +126,6 @@ use decaf448::decaf::DecafPoint;
 use decaf448::scalar::Scalar;
 use decaf448::traits::MultiscalarMul;
 use merlin::Transcript;
-use rand::thread_rng;
 
 // One generator for each entry of the secret vector, one for the inner
 // product and one for the blinding factor.
@@ -143,7 +141,7 @@ let b: Vec<Scalar> = [2u64, 7, 1, 8].into_iter().map(Scalar::from).collect();
 let c = Scalar::from(3u64 * 2 + 1 * 7 + 4 * 1 + 1 * 8);
 
 // The commitment C = <a, G> + r * B + c * F hides a and c.
-let r = Scalar::random(&mut thread_rng());
+let r = Scalar::random(&mut rand::rng());
 let C = DecafPoint::multiscalar_mul(
     a.iter().chain([r, c].iter()),
     G.iter().chain([B, F].iter()),
@@ -156,7 +154,7 @@ let mut prover_transcript = Transcript::new(b"doctest example");
 
 let proof = LinearProof::create(
     &mut prover_transcript,
-    &mut thread_rng(),
+    &mut rand::rng(),
     &C,
     r,
     a,
@@ -190,7 +188,6 @@ use bulletproofs::r1cs::{ConstraintSystem, Prover, Variable, Verifier};
 use bulletproofs::{BulletproofGens, PedersenGens};
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
-use rand::thread_rng;
 
 // The statement, written once for the prover and the verifier: a gate
 // multiplies a and b, and its output is constrained to equal c.
@@ -206,7 +203,7 @@ let bp_gens = BulletproofGens::new(1, 1);
 
 // The prover commits to its values, states the relation and proves it.
 let (proof, commitments) = {
-    let mut rng = thread_rng();
+    let mut rng = rand::rng();
     let mut prover = Prover::new(&pc_gens, Transcript::new(b"doctest example"));
 
     let (a_commitment, a) = prover.commit(Scalar::from(6u64), Scalar::random(&mut rng));

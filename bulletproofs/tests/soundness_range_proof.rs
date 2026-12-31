@@ -28,7 +28,7 @@ use decaf448::scalar::Scalar;
 use decaf448::traits::Identity;
 use merlin::Transcript;
 use rand_chacha::ChaCha20Rng;
-use rand_core::{RngCore, SeedableRng};
+use rand_core::{Rng, SeedableRng};
 
 use soundness_support::*;
 
@@ -426,36 +426,30 @@ struct Failing {
     zeroed: std::ops::Range<usize>,
 }
 
-impl RngCore for Failing {
-    fn next_u32(&mut self) -> u32 {
-        let mut bytes = [0u8; 4];
-        self.fill_bytes(&mut bytes);
-        u32::from_le_bytes(bytes)
+impl rand_core::TryRng for Failing {
+    type Error = rand_core::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn next_u64(&mut self) -> u64 {
-        let mut bytes = [0u8; 8];
-        self.fill_bytes(&mut bytes);
-        u64::from_le_bytes(bytes)
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        rand_core::utils::next_word_via_fill(self)
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         if self.zeroed.contains(&self.request) {
             dest.fill(0);
         } else {
             self.inner.fill_bytes(dest);
         }
         self.request += 1;
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
         Ok(())
     }
 }
 
 // Only so that a party takes it.
-impl rand_core::CryptoRng for Failing {}
+impl rand_core::TryCryptoRng for Failing {}
 
 /// Runs the aggregation protocol for the values given, with a dealer that
 /// checks the shares.  The parties named in `unblinded` draw zeros for

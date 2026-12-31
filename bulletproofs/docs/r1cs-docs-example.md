@@ -249,7 +249,7 @@ impl ShuffleProof {
 
         // The example makes up the blinding factors.  An application
         // would prove a shuffle of commitments that exist already.
-        let mut blinding_rng = rand::thread_rng();
+        let mut blinding_rng = rand::rng();
 
         let (input_commitments, input_vars): (Vec<_>, Vec<_>) = input
             .iter()
@@ -358,7 +358,7 @@ committed outputs are a reordering of the committed inputs and an
 #
 #         // The example makes up the blinding factors.  An application
 #         // would prove a shuffle of commitments that exist already.
-#         let mut blinding_rng = rand::thread_rng();
+#         let mut blinding_rng = rand::rng();
 #
 #         let (input_commitments, input_vars): (Vec<_>, Vec<_>) = input
 #             .iter()
@@ -509,7 +509,7 @@ inputs, and that is what makes the proof zero-knowledge.
 #
 #         // The example makes up the blinding factors.  An application
 #         // would prove a shuffle of commitments that exist already.
-#         let mut blinding_rng = rand::thread_rng();
+#         let mut blinding_rng = rand::rng();
 #
 #         let (input_commitments, input_vars): (Vec<_>, Vec<_>) = input
 #             .iter()

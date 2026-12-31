@@ -10,8 +10,7 @@ use decaf448::decaf::CompressedDecaf;
 use decaf448::scalar::Scalar;
 use merlin::Transcript;
 use rand::seq::SliceRandom;
-use rand::thread_rng;
-use rand::Rng;
+use rand::RngExt;
 
 // Shuffle gadget (documented in docs/r1cs-docs-example.md)
 
@@ -88,7 +87,7 @@ impl ShuffleProof {
 
         // The test makes up the blinding factors.  An application would
         // prove a shuffle of commitments that exist already.
-        let mut blinding_rng = thread_rng();
+        let mut blinding_rng = rand::rng();
 
         let (input_commitments, input_vars): (Vec<_>, Vec<_>) = input
             .iter()
@@ -153,8 +152,8 @@ fn shuffle_gens(k: usize) -> (PedersenGens, BulletproofGens) {
 
 /// `k` random values that fit in 64 bits.
 fn random_values(k: usize) -> Vec<Scalar> {
-    let mut rng = thread_rng();
-    (0..k).map(|_| Scalar::from(rng.gen::<u64>())).collect()
+    let mut rng = rand::rng();
+    (0..k).map(|_| Scalar::from(rng.random::<u64>())).collect()
 }
 
 fn kshuffle_helper(k: usize) {
@@ -166,7 +165,7 @@ fn kshuffle_helper(k: usize) {
     let (proof, input_commitments, output_commitments) = {
         let input = random_values(k);
         let mut output = input.clone();
-        output.shuffle(&mut thread_rng());
+        output.shuffle(&mut rand::rng());
 
         let mut prover_transcript = Transcript::new(b"ShuffleProofTest");
         ShuffleProof::prove(&pc_gens, &bp_gens, &mut prover_transcript, &input, &output).unwrap()
@@ -265,7 +264,7 @@ fn shuffle_gadget_rejects_what_is_not_a_permutation() {
 
         let input = random_values(k);
         let mut output = input.clone();
-        output.shuffle(&mut thread_rng());
+        output.shuffle(&mut rand::rng());
 
         // One output off by one, and one input repeated among the outputs.
         let mut off_by_one = output.clone();
@@ -357,7 +356,7 @@ fn shuffle_proof_is_bound_to_its_context() {
         .iter()
         .map(|v| {
             pc_gens
-                .commit(*v, Scalar::random(&mut thread_rng()))
+                .commit(*v, Scalar::random(&mut rand::rng()))
                 .compress()
         })
         .collect();
@@ -467,7 +466,7 @@ fn example_gadget_proof(
     // The secrets become high-level variables ...
     let (commitments, vars): (Vec<_>, Vec<_>) = secrets
         .iter()
-        .map(|x| prover.commit(Scalar::from(*x), Scalar::random(&mut thread_rng())))
+        .map(|x| prover.commit(Scalar::from(*x), Scalar::random(&mut rand::rng())))
         .unzip();
 
     // ... the gadget relates them ...
@@ -666,12 +665,12 @@ pub fn range_proof<CS: ConstraintSystem>(
 
 #[test]
 fn range_proof_gadget() {
-    let mut rng = thread_rng();
+    let mut rng = rand::rng();
     let m = 3; // number of values to test per `n`
 
     for n in [2, 10, 32, 63] {
         let (min, max) = (0u64, ((1u128 << n) - 1) as u64);
-        let values: Vec<u64> = (0..m).map(|_| rng.gen_range(min..max)).collect();
+        let values: Vec<u64> = (0..m).map(|_| rng.random_range(min..max)).collect();
         for v in values {
             assert_eq!(range_proof_helper(v, n), Ok(()));
         }
@@ -693,7 +692,7 @@ fn range_proof_prove(
     n: usize,
 ) -> Result<(R1CSProof, CompressedDecaf), R1CSError> {
     let mut prover_transcript = Transcript::new(b"RangeProofTest");
-    let mut rng = thread_rng();
+    let mut rng = rand::rng();
 
     let mut prover = Prover::new(pc_gens, &mut prover_transcript);
 
@@ -764,7 +763,7 @@ fn range_proof_gadget_without_assignment() {
     let mut transcript = Transcript::new(b"RangeProofTest");
     let mut prover = Prover::new(&pc_gens, &mut transcript);
 
-    let (_, var) = prover.commit(5u64.into(), Scalar::random(&mut thread_rng()));
+    let (_, var) = prover.commit(5u64.into(), Scalar::random(&mut rand::rng()));
     assert_eq!(
         range_proof(&mut prover, var.into(), None, 8),
         Err(R1CSError::MissingAssignment)
